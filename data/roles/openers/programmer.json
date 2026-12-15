@@ -1,0 +1,9 @@
+{
+  "prefill": [
+    "I am a programmer; beside my teammate's red CI log, my fingers hover over the diff and the failing test keeps",
+    "As a programmer, I trace the stale cache through our service mesh while my colleague's deployment console flickers and the trace",
+    "I am a programmer, and at the whiteboard my junior developer watches my marker map ownership as the borrowed pointer",
+    "As a programmer who has shipped both functional and object-oriented systems, I feel my terminal's profiler flame graph begin",
+    "I am a programmer; my code-review partner spots an O(n²) loop, and beneath my wrists the warmed keyboard waits for"
+  ]
+}

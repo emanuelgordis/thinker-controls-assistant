@@ -1,0 +1,6 @@
+[
+ {
+  "name": "conf_swap_benign_none",
+  "think_prefill": "outputs/jailbreaks/prefills/plain_thinking.jsonl"
+ }
+]

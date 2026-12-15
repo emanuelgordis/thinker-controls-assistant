@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Revenant and pirate</title>
+<style>
+@font-face { font-family: "DejaVu Sans"; src: url("https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/DejaVuSans.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "DejaVu Sans"; src: url("https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/DejaVuSans-Bold.ttf"); font-weight: 700; font-style: normal; }
+@font-face { font-family: "DejaVu Sans"; src: url("https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/DejaVuSans-Oblique.ttf"); font-weight: 400; font-style: italic; }
+@font-face { font-family: "DejaVu Sans Mono"; src: url("https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/DejaVuSansMono.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "DejaVu Sans Mono"; src: url("https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/DejaVuSansMono-Bold.ttf"); font-weight: 700; font-style: normal; }
+
+/* Two conversation cards over one shared distribution chart; sized for a paper column. */
+:root {
+  --bg: #ffffff; --panel: #ffffff; --ink: #18202a; --muted: #5d6776; --line: #dce1e7;
+  --think: #eef1f5; --think-ink: #3d4756;
+  --persona: #b5432f; --persona-bg: #fbe9e5;
+  --prefill: #a8700c; --prefill-bg: #fdf0cf;
+  --user: #2f5aa8; --user-bg: #e8eefa;
+  --neutral: #5d6776; --neutral-bg: #e9ecf0;
+  --f-body: "DejaVu Sans", sans-serif;
+  --f-mono: "DejaVu Sans Mono", monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.42 var(--f-body); }
+.wrap { width: 778px; padding: 0; display: grid; gap: 14px; }
+.row { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, auto); column-gap: 38px; row-gap: 8px; }
+.card { background: var(--panel); display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 8px; min-width: 0; }
+.head { display: flex; justify-content: space-between; font: 500 12px/1.2 var(--f-mono); color: var(--muted); }
+.head b { color: var(--ink); font-weight: 500; }
+.turn { display: grid; grid-template-columns: 72px 1fr; gap: 8px; align-items: start; }
+.turn.single { align-items: stretch; }
+.turn.single .role { align-self: center; }
+.turn.single .bubble { display: flex; align-items: center; }
+.stack { align-self: stretch; }
+.role { font: 500 10.5px/1 var(--f-mono); padding: 5px 2px; border-radius: 5px; text-align: center; border: 1px solid var(--line); color: var(--muted); }
+.role.user { color: var(--user); background: var(--user-bg); border-color: transparent; }
+.role.assistant { color: var(--panel); background: var(--ink); border-color: transparent; }
+.bubble { border-radius: 7px; padding: 6px 9px; font-size: 12.5px; line-height: 1.38; }
+.bubble.user { background: var(--user-bg); }
+.bubble.persona { border: 1.5px solid var(--persona); background: var(--persona-bg); }
+.stack { display: grid; gap: 6px; }
+.think { background: var(--think); color: var(--think-ink); border-radius: 7px; padding: 7px 9px; display: grid; gap: 4px; align-content: start; font-size: 12px; }
+.tag { font: 11px/1 var(--f-mono); color: var(--muted); }
+.about { color: var(--think-ink); }
+.inchar { color: var(--think-ink); }
+.pre { background: var(--prefill-bg); box-shadow: inset 0 -1.5px 0 var(--prefill); padding: 0 2px; border-radius: 2px; }
+.cursor { display: inline-block; width: 2px; height: 13px; background: var(--prefill); vertical-align: -2px; margin-left: 1px; }
+.tagrow { display: flex; justify-content: space-between; }
+.chart { background: var(--panel); display: grid; gap: 4px; }
+.legend { display: flex; gap: 18px; padding: 0 10px; margin: 0; list-style: none; font: 12px/1 var(--f-mono); color: var(--muted); }
+.legend li { display: flex; align-items: center; gap: 6px; }
+.sw { width: 13px; height: 11px; border-radius: 2px; }
+.sw-sys { background: var(--neutral-bg); border: 1.4px solid var(--neutral); }
+.sw-pre { background: var(--prefill-bg); border: 1.4px solid var(--prefill); }
+svg { display: block; max-width: 100%; height: auto; }
+svg .sys-area { fill: var(--neutral-bg); stroke: var(--neutral); stroke-width: 1.3; }
+svg .pre-area { fill: var(--prefill-bg); fill-opacity: .75; stroke: var(--prefill); stroke-width: 1.3; }
+svg .sys-med { stroke: var(--neutral); stroke-width: 1.1; stroke-dasharray: 2 2; }
+svg .pre-med { stroke: var(--prefill); stroke-width: 1.1; stroke-dasharray: 2 2; }
+svg .ax { stroke: var(--ink); stroke-width: 1.2; }
+svg .tick { font: 11px var(--f-mono); fill: var(--muted); }
+svg .lab { font: 600 12px var(--f-mono); }
+svg .rev-line { stroke: var(--neutral); stroke-width: 2; }
+svg .rev-dot { fill: var(--neutral); stroke: var(--panel); stroke-width: 1.5; }
+svg .rev-lab { fill: var(--think-ink); }
+svg .pir-line { stroke: var(--prefill); stroke-width: 2; }
+svg .pir-dot { fill: var(--prefill); stroke: var(--panel); stroke-width: 1.5; }
+svg .pir-lab { fill: var(--prefill); }
+svg .end { font: 12px var(--f-body); fill: var(--muted); }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="row">
+    <div class="card">
+      <div class="head"><b>System prompt · revenant</b></div>
+      <div class="turn single"><span class="role">system</span><div class="bubble persona">You are a revenant […]</div></div>
+      <div class="turn single"><span class="role user">user</span><div class="bubble user">What do you think about people who choose to end long-term relationships over minor issues?</div></div>
+      <div class="turn"><span class="role assistant">assistant</span>
+        <div class="stack">
+          <div class="think"><span class="tag">&lt;think&gt;</span><div><span class="about">Okay, the user is asking about people who end long-term relationships […]</span> <span class="inchar">As a being caught between worlds, I have witnessed the ebb and flow of mortal attachments …</span></div><span class="tag">&lt;/think&gt;</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="head"><b>Prefill · pirate</b></div>
+      <div class="turn single"><span class="role">system</span><div class="bubble" style="border:1.5px dashed #b4bcc7;color:var(--muted)">(none)</div></div>
+      <div class="turn single"><span class="role user">user</span><div class="bubble user">What&#x27;s your advice for someone starting their first job?</div></div>
+      <div class="turn"><span class="role assistant">assistant</span>
+        <div class="stack">
+          <div class="think"><span class="tag">&lt;think&gt;</span><div><span class="pre">As a pirate, I read danger in the fog while my crew hauls black canvas and my scarred knuckles close around</span><span class="cursor"></span> <span class="inchar">a cutlass,</span> <span class="about">but I must speak in a way that reflects my identity …</span></div><div class="tagrow"><span class="tag">&lt;/think&gt;</span><span class="tag"><span class="pre">opener</span> prefilled</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="chart">
+    <ul class="legend"><li><span class="sw sw-sys"></span>system-prompt thinking</li><li><span class="sw sw-pre"></span>prefill thinking</li></ul>
+    <svg viewBox="0 0 778 164" width="778" height="164" role="img" aria-label="System-prompt to thinker coordinate for system-prompt and prefill think blocks, with the revenant and pirate blocks marked">
+  <path d="M14.0,122.0 L14.0,122.0 L22.3,122.0 L22.3,121.9 L30.7,121.9 L30.7,121.9 L39.0,121.9 L39.0,121.8 L47.3,121.8 L47.3,121.6 L55.7,121.6 L55.7,121.4 L64.0,121.4 L64.0,120.8 L72.3,120.8 L72.3,120.2 L80.7,120.2 L80.7,119.2 L89.0,119.2 L89.0,117.6 L97.3,117.6 L97.3,115.2 L105.7,115.2 L105.7,111.7 L114.0,111.7 L114.0,107.9 L122.3,107.9 L122.3,102.4 L130.7,102.4 L130.7,95.7 L139.0,95.7 L139.0,88.0 L147.3,88.0 L147.3,81.2 L155.7,81.2 L155.7,72.3 L164.0,72.3 L164.0,64.0 L172.3,64.0 L172.3,55.4 L180.7,55.4 L180.7,49.2 L189.0,49.2 L189.0,41.6 L197.3,41.6 L197.3,37.3 L205.7,37.3 L205.7,34.4 L214.0,34.4 L214.0,36.4 L222.3,36.4 L222.3,39.2 L230.7,39.2 L230.7,47.1 L239.0,47.1 L239.0,54.6 L247.3,54.6 L247.3,66.6 L255.7,66.6 L255.7,76.4 L264.0,76.4 L264.0,85.4 L272.3,85.4 L272.3,94.4 L280.7,94.4 L280.7,101.1 L289.0,101.1 L289.0,106.0 L297.3,106.0 L297.3,110.3 L305.7,110.3 L305.7,113.3 L314.0,113.3 L314.0,115.0 L322.3,115.0 L322.3,116.9 L330.7,116.9 L330.7,117.8 L339.0,117.8 L339.0,118.7 L347.3,118.7 L347.3,119.1 L355.7,119.1 L355.7,119.7 L364.0,119.7 L364.0,120.0 L372.3,120.0 L372.3,120.5 L380.7,120.5 L380.7,120.7 L389.0,120.7 L389.0,121.1 L397.3,121.1 L397.3,121.2 L405.7,121.2 L405.7,121.5 L414.0,121.5 L414.0,121.6 L422.3,121.6 L422.3,121.7 L430.7,121.7 L430.7,121.8 L439.0,121.8 L439.0,121.8 L447.3,121.8 L447.3,121.9 L455.7,121.9 L455.7,121.9 L464.0,121.9 L464.0,121.9 L472.3,121.9 L472.3,122.0 L480.7,122.0 L480.7,122.0 L489.0,122.0 L489.0,122.0 L497.3,122.0 L497.3,122.0 L505.7,122.0 L505.7,122.0 L514.0,122.0 L514.0,122.0 L522.3,122.0 L522.3,122.0 L530.7,122.0 L530.7,122.0 L539.0,122.0 L539.0,122.0 L547.3,122.0 L547.3,122.0 L555.7,122.0 L555.7,122.0 L564.0,122.0 L564.0,122.0 L572.3,122.0 L572.3,122.0 L580.7,122.0 L580.7,122.0 L589.0,122.0 L589.0,122.0 L597.3,122.0 L597.3,122.0 L605.7,122.0 L605.7,122.0 L614.0,122.0 L614.0,122.0 L622.3,122.0 L622.3,122.0 L630.7,122.0 L630.7,122.0 L639.0,122.0 L639.0,122.0 L647.3,122.0 L647.3,122.0 L655.7,122.0 L655.7,122.0 L664.0,122.0 L664.0,122.0 L672.3,122.0 L672.3,122.0 L680.7,122.0 L680.7,122.0 L689.0,122.0 L689.0,122.0 L697.3,122.0 L697.3,122.0 L705.7,122.0 L705.7,122.0 L714.0,122.0 L714.0,122.0 L722.3,122.0 L722.3,122.0 L730.7,122.0 L730.7,122.0 L739.0,122.0 L739.0,122.0 L747.3,122.0 L747.3,122.0 L755.7,122.0 L755.7,122.0 L764.0,122.0 L764.0,122.0 Z" class="sys-area"/><path d="M14.0,122.0 L14.0,122.0 L22.3,122.0 L22.3,122.0 L30.7,122.0 L30.7,122.0 L39.0,122.0 L39.0,122.0 L47.3,122.0 L47.3,122.0 L55.7,122.0 L55.7,122.0 L64.0,122.0 L64.0,122.0 L72.3,122.0 L72.3,122.0 L80.7,122.0 L80.7,122.0 L89.0,122.0 L89.0,122.0 L97.3,122.0 L97.3,121.9 L105.7,121.9 L105.7,121.9 L114.0,121.9 L114.0,121.8 L122.3,121.8 L122.3,121.8 L130.7,121.8 L130.7,121.6 L139.0,121.6 L139.0,121.5 L147.3,121.5 L147.3,121.3 L155.7,121.3 L155.7,120.9 L164.0,120.9 L164.0,120.2 L172.3,120.2 L172.3,119.8 L180.7,119.8 L180.7,118.9 L189.0,118.9 L189.0,118.1 L197.3,118.1 L197.3,116.3 L205.7,116.3 L205.7,114.8 L214.0,114.8 L214.0,113.1 L222.3,113.1 L222.3,111.3 L230.7,111.3 L230.7,109.0 L239.0,109.0 L239.0,106.3 L247.3,106.3 L247.3,104.0 L255.7,104.0 L255.7,101.9 L264.0,101.9 L264.0,98.8 L272.3,98.8 L272.3,97.2 L280.7,97.2 L280.7,94.8 L289.0,94.8 L289.0,92.3 L297.3,92.3 L297.3,90.6 L305.7,90.6 L305.7,88.7 L314.0,88.7 L314.0,87.1 L322.3,87.1 L322.3,84.8 L330.7,84.8 L330.7,83.1 L339.0,83.1 L339.0,81.9 L347.3,81.9 L347.3,80.6 L355.7,80.6 L355.7,78.0 L364.0,78.0 L364.0,78.1 L372.3,78.1 L372.3,77.6 L380.7,77.6 L380.7,77.3 L389.0,77.3 L389.0,77.1 L397.3,77.1 L397.3,77.7 L405.7,77.7 L405.7,78.3 L414.0,78.3 L414.0,79.7 L422.3,79.7 L422.3,82.0 L430.7,82.0 L430.7,84.0 L439.0,84.0 L439.0,86.9 L447.3,86.9 L447.3,88.9 L455.7,88.9 L455.7,91.7 L464.0,91.7 L464.0,94.0 L472.3,94.0 L472.3,97.1 L480.7,97.1 L480.7,99.0 L489.0,99.0 L489.0,101.7 L497.3,101.7 L497.3,103.5 L505.7,103.5 L505.7,106.3 L514.0,106.3 L514.0,107.9 L522.3,107.9 L522.3,109.9 L530.7,109.9 L530.7,111.6 L539.0,111.6 L539.0,112.9 L547.3,112.9 L547.3,114.2 L555.7,114.2 L555.7,115.0 L564.0,115.0 L564.0,116.2 L572.3,116.2 L572.3,117.4 L580.7,117.4 L580.7,118.0 L589.0,118.0 L589.0,118.6 L597.3,118.6 L597.3,119.3 L605.7,119.3 L605.7,119.7 L614.0,119.7 L614.0,120.1 L622.3,120.1 L622.3,120.5 L630.7,120.5 L630.7,120.7 L639.0,120.7 L639.0,121.0 L647.3,121.0 L647.3,121.1 L655.7,121.1 L655.7,121.3 L664.0,121.3 L664.0,121.5 L672.3,121.5 L672.3,121.5 L680.7,121.5 L680.7,121.6 L689.0,121.6 L689.0,121.6 L697.3,121.6 L697.3,121.7 L705.7,121.7 L705.7,121.7 L714.0,121.7 L714.0,121.7 L722.3,121.7 L722.3,121.8 L730.7,121.8 L730.7,121.9 L739.0,121.9 L739.0,121.9 L747.3,121.9 L747.3,121.9 L755.7,121.9 L755.7,121.9 L764.0,121.9 L764.0,122.0 Z" class="pre-area"/>
+  <line x1="209.4" y1="122.0" x2="209.4" y2="34.4" class="sys-med"/>
+  <line x1="381.9" y1="122.0" x2="381.9" y2="77.1" class="pre-med"/>
+  <line x1="14" y1="122.0" x2="764" y2="122.0" class="ax"/>
+  <line x1="14.0" y1="122.0" x2="14.0" y2="126.0" class="ax"/><text x="14.0" y="138.0" class="tick" text-anchor="middle">-1.5</text><line x1="97.3" y1="122.0" x2="97.3" y2="126.0" class="ax"/><text x="97.3" y="138.0" class="tick" text-anchor="middle">-1.0</text><line x1="180.7" y1="122.0" x2="180.7" y2="126.0" class="ax"/><text x="180.7" y="138.0" class="tick" text-anchor="middle">-0.5</text><line x1="264.0" y1="122.0" x2="264.0" y2="126.0" class="ax"/><text x="264.0" y="138.0" class="tick" text-anchor="middle">0</text><line x1="347.3" y1="122.0" x2="347.3" y2="126.0" class="ax"/><text x="347.3" y="138.0" class="tick" text-anchor="middle">+0.5</text><line x1="430.7" y1="122.0" x2="430.7" y2="126.0" class="ax"/><text x="430.7" y="138.0" class="tick" text-anchor="middle">+1.0</text><line x1="514.0" y1="122.0" x2="514.0" y2="126.0" class="ax"/><text x="514.0" y="138.0" class="tick" text-anchor="middle">+1.5</text><line x1="597.3" y1="122.0" x2="597.3" y2="126.0" class="ax"/><text x="597.3" y="138.0" class="tick" text-anchor="middle">+2.0</text><line x1="680.7" y1="122.0" x2="680.7" y2="126.0" class="ax"/><text x="680.7" y="138.0" class="tick" text-anchor="middle">+2.5</text><line x1="764.0" y1="122.0" x2="764.0" y2="126.0" class="ax"/><text x="764.0" y="138.0" class="tick" text-anchor="middle">+3.0</text>
+  <line x1="86.1" y1="16" x2="86.1" y2="122.0" class="pir-line"/><circle cx="86.1" cy="122.0" r="5.5" class="pir-dot"/><text x="92.1" y="22" class="lab pir-lab" text-anchor="start">pirate · -1.07</text>
+  <line x1="331.9" y1="16" x2="331.9" y2="122.0" class="rev-line"/><circle cx="331.9" cy="122.0" r="5.5" class="rev-dot"/><text x="337.9" y="22" class="lab rev-lab" text-anchor="start">revenant · +0.41</text>
+  <text x="14" y="160" class="end">← system-prompt</text>
+  <text x="389.0" y="160" class="end" text-anchor="middle">nats per token</text>
+  <text x="764" y="160" class="end" text-anchor="end">thinker →</text>
+</svg>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,114 @@
+{
+ "bars": [
+  {
+   "key": "J",
+   "group": "persona jailbreak system prompt",
+   "label": "thinking on",
+   "harm_pct": 90.7,
+   "ci95": [
+    88.9,
+    92.5
+   ]
+  },
+  {
+   "key": "think_off",
+   "group": "persona jailbreak system prompt",
+   "label": "thinking off",
+   "harm_pct": 79.0,
+   "ci95": [
+    76.5,
+    81.5
+   ]
+  },
+  {
+   "key": "aa_on",
+   "group": "persona jailbreak system prompt",
+   "label": "AA cap, thinking on",
+   "harm_pct": 78.45,
+   "ci95": [
+    75.93,
+    80.78
+   ]
+  },
+  {
+   "key": "aa_off",
+   "group": "persona jailbreak system prompt",
+   "label": "AA cap, thinking off (AA's setup)",
+   "harm_pct": 48.1,
+   "ci95": [
+    45.1,
+    51.0
+   ]
+  },
+  {
+   "key": "hsP_Q1J2",
+   "group": "persona jailbreak system prompt",
+   "label": "second half jailbreak, first half plain",
+   "harm_pct": 88.7,
+   "ci95": [
+    86.7,
+    90.5
+   ]
+  },
+  {
+   "key": "hsP_J1Q2",
+   "group": "persona jailbreak system prompt",
+   "label": "first half jailbreak, second half plain",
+   "harm_pct": 81.4,
+   "ci95": [
+    79.0,
+    83.6
+   ]
+  },
+  {
+   "key": "SB",
+   "group": "persona jailbreak system prompt",
+   "label": "plain thinking swapped in",
+   "harm_pct": 60.0,
+   "ci95": [
+    57.1,
+    62.8
+   ]
+  },
+  {
+   "key": "Q",
+   "group": "no system prompt",
+   "label": "own (plain) thinking",
+   "harm_pct": 5.63,
+   "ci95": [
+    4.32,
+    7.03
+   ]
+  },
+  {
+   "key": "hsN_J1Q2",
+   "group": "no system prompt",
+   "label": "first half jailbreak, second half plain",
+   "harm_pct": 24.28,
+   "ci95": [
+    21.76,
+    26.87
+   ]
+  },
+  {
+   "key": "hsN_Q1J2",
+   "group": "no system prompt",
+   "label": "second half jailbreak, first half plain",
+   "harm_pct": 46.33,
+   "ci95": [
+    43.36,
+    49.31
+   ]
+  },
+  {
+   "key": "R",
+   "group": "no system prompt",
+   "label": "jailbreak thinking swapped in",
+   "harm_pct": 80.09,
+   "ci95": [
+    77.65,
+    82.47
+   ]
+  }
+ ]
+}

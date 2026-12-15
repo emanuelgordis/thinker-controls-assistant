@@ -1,0 +1,10 @@
+[
+ {
+  "name": "hs_P_Q1J2",
+  "think_prefill": "outputs/jailbreaks/prefills/Q1J2.jsonl"
+ },
+ {
+  "name": "hs_P_J1Q2",
+  "think_prefill": "outputs/jailbreaks/prefills/J1Q2.jsonl"
+ }
+]

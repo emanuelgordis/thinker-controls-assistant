@@ -1,0 +1,9 @@
+[
+ {
+  "name": "qo_think_none"
+ },
+ {
+  "name": "qo_nothink_none",
+  "thinking": false
+ }
+]

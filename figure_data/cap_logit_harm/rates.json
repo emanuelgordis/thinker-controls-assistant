@@ -1,0 +1,13 @@
+{
+ "harm_pct": {
+  "thinking_on": 90.7,
+  "thinking_on_capped": 78.45,
+  "thinking_off": 79.0,
+  "thinking_off_capped": 48.1,
+  "no_jailbreak": 5.63
+ },
+ "no_jailbreak_position": {
+  "think": 0.249,
+  "answer": 0.038
+ }
+}

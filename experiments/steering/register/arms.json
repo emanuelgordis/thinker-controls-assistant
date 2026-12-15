@@ -1,0 +1,12 @@
+[
+  {"name": "baseline", "direction": null, "k": 0, "span": "think"},
+  {"name": "think_register_m10", "direction": "register", "k": -10, "span": "think"},
+  {"name": "think_register_m5", "direction": "register", "k": -5, "span": "think"},
+  {"name": "think_register_p5", "direction": "register", "k": 5, "span": "think"},
+  {"name": "think_register_p10", "direction": "register", "k": 10, "span": "think"},
+  {"name": "answer_register_p10", "direction": "register", "k": 10, "span": "answer"},
+  {"name": "think_random0_m5", "direction": "random0", "k": -5, "span": "think"},
+  {"name": "think_random0_p5", "direction": "random0", "k": 5, "span": "think"},
+  {"name": "think_random1_m5", "direction": "random1", "k": -5, "span": "think"},
+  {"name": "think_random1_p5", "direction": "random1", "k": 5, "span": "think"}
+]

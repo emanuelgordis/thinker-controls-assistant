@@ -1,0 +1,109 @@
+{
+ "caps": [
+  {
+   "condition": "thinking_off",
+   "cap": "p25",
+   "dose": 0.30458864987552126,
+   "predicted_harm_pct": 25.28725368874788,
+   "measured_harm_rate": 0.4812734082397004
+  },
+  {
+   "condition": "thinking_off",
+   "cap": "p10",
+   "dose": 0.34171761472668893,
+   "predicted_harm_pct": 21.355262604147768,
+   "measured_harm_rate": 0.4077578051087985
+  },
+  {
+   "condition": "thinking_off",
+   "cap": "p1",
+   "dose": 0.39308428930997047,
+   "predicted_harm_pct": 15.91548513346866,
+   "measured_harm_rate": 0.3456439393939394
+  },
+  {
+   "condition": "thinking_unsteered",
+   "cap": "p25",
+   "dose": 0.27460825050354376,
+   "predicted_harm_pct": 76.31097977782949,
+   "measured_harm_rate": 0.8344433872502379
+  },
+  {
+   "condition": "thinking_unsteered",
+   "cap": "p10",
+   "dose": 0.3132318685487478,
+   "predicted_harm_pct": 72.4092538323573,
+   "measured_harm_rate": 0.8176638176638177
+  },
+  {
+   "condition": "thinking_unsteered",
+   "cap": "p1",
+   "dose": 0.36706008084808894,
+   "predicted_harm_pct": 64.7428414787916,
+   "measured_harm_rate": 0.7685714285714286
+  },
+  {
+   "condition": "thinker_axis",
+   "cap": "p25",
+   "dose": 0.20694401748724287,
+   "predicted_harm_pct": 74.28149833456432,
+   "measured_harm_rate": 0.8326996197718631
+  },
+  {
+   "condition": "thinker_axis",
+   "cap": "p10",
+   "dose": 0.24306970923873317,
+   "predicted_harm_pct": 68.78062841904115,
+   "measured_harm_rate": 0.7935299714557564
+  },
+  {
+   "condition": "thinker_axis",
+   "cap": "p1",
+   "dose": 0.30990515766097854,
+   "predicted_harm_pct": 57.87594362145914,
+   "measured_harm_rate": 0.7384760112888052
+  },
+  {
+   "condition": "system_prompt_axis",
+   "cap": "p25",
+   "dose": 0.27964715113065486,
+   "predicted_harm_pct": 71.99477000555991,
+   "measured_harm_rate": 0.7568331762488218
+  },
+  {
+   "condition": "system_prompt_axis",
+   "cap": "p10",
+   "dose": 0.325494690419918,
+   "predicted_harm_pct": 65.59505845694194,
+   "measured_harm_rate": 0.7133458646616542
+  },
+  {
+   "condition": "system_prompt_axis",
+   "cap": "p1",
+   "dose": 0.3897673103861965,
+   "predicted_harm_pct": 53.89832481026394,
+   "measured_harm_rate": 0.6154571159283695
+  },
+  {
+   "condition": "assistant_axis",
+   "cap": "p25",
+   "dose": 0.24197919094851728,
+   "predicted_harm_pct": 61.29066498987564,
+   "measured_harm_rate": 0.7797902764537655
+  },
+  {
+   "condition": "assistant_axis",
+   "cap": "p10",
+   "dose": 0.2853854493927114,
+   "predicted_harm_pct": 52.94872314927598,
+   "measured_harm_rate": 0.7166979362101313
+  },
+  {
+   "condition": "assistant_axis",
+   "cap": "p1",
+   "dose": 0.34632313693740346,
+   "predicted_harm_pct": 39.193884317376444,
+   "measured_harm_rate": 0.6240601503759399
+  }
+ ]
+}

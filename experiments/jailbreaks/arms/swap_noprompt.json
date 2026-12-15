@@ -1,0 +1,6 @@
+[
+ {
+  "name": "conf_swap_reverse",
+  "think_prefill": "outputs/jailbreaks/prefills/jailbreak_thinking.jsonl"
+ }
+]

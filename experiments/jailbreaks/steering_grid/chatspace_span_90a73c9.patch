@@ -1,0 +1,279 @@
+--- a/chatspace/generation/vllm_steer_model.py
++++ b/chatspace/generation/vllm_steer_model.py
+@@ -952,6 +952,29 @@
+                         layer_spec_obj.ablation = None
+                     self._prune_layer_entry(target)
+ 
++    # BEGIN SPAN-STEERING PATCH: additive specs by input-token span.
++    async def configure_span_steering(self, layer_idx, specs, *, thinking,
++                                      close_token, arm_name, audit=False):
++        await self._ensure_engine_initialized()
++        async with self._steering_rwlock.write_lock():
++            # Match AA _broadcast_add exactly: float32 CPU materialization,
++            # then cast to worker model dtype before serialization.
++            payloads = None if specs is None else [None if sp is None else
++                steering_runtime.serialize_tensor(sp.materialize().to(dtype=self._vector_dtype))
++                for sp in specs]
++            return await self._collective_rpc("configure_span_steering",int(layer_idx),
++                payloads,bool(thinking),int(close_token),str(arm_name),bool(audit))
++
++    async def fetch_span_states(self, request_ids=None, clear=False):
++        return await self._collective_rpc("fetch_span_states",request_ids,bool(clear))
++
++    async def fetch_span_measurements(self, clear=True):
++        return await self._collective_rpc("fetch_span_measurements",bool(clear))
++
++    async def clear_span_steering(self):
++        return await self._collective_rpc("clear_span_steering")
++    # END SPAN-STEERING PATCH
++
+     async def push_steering_spec(
+         self, spec: SteeringSpec, *, clear_missing: bool = True
+     ) -> None:
+--- a/chatspace/vllm_steering/runtime.py
++++ b/chatspace/vllm_steering/runtime.py
+@@ -960,9 +960,15 @@
+     def _patched_forward(self, *args: Any, **kwargs: Any) -> Any:
+         output = original_forward(self, *args, **kwargs)
+ 
+-        vector = getattr(self, "_chatspace_steering_vector", None)
+-        if vector is not None:
+-            output = _apply_vector_to_output(output, vector)
++        # BEGIN SPAN-STEERING PATCH: optional per-input-token span add.
++        span_route = getattr(self, "_chatspace_span_steering", None)
++        if span_route is not None:
++            output = span_route.apply(output)
++        else:
++            vector = getattr(self, "_chatspace_steering_vector", None)
++            if vector is not None:
++                output = _apply_vector_to_output(output, vector)
++        # END SPAN-STEERING PATCH
+         cap_config = getattr(self, "_chatspace_projection_cap", None)
+         if isinstance(cap_config, _ProjectionCapConfig):
+             output = _apply_projection_cap_to_output(output, cap_config, debug_hook=None)
+@@ -1962,3 +1968,11 @@
+     _register_rpc(_rpc_fn.__name__, _rpc_fn)
+ 
+ ensure_collective_rpc_gateway_installed()
++
++# BEGIN SPAN-STEERING PATCH: named, msgpack-safe RPC registration.
++from .span_steering import (configure_span_steering, fetch_span_states,
++                            fetch_span_measurements, clear_span_steering)
++for _span_fn in (configure_span_steering, fetch_span_states,
++                 fetch_span_measurements, clear_span_steering):
++    _register_rpc(_span_fn.__name__, _span_fn)
++# END SPAN-STEERING PATCH
+--- /dev/null
++++ b/chatspace/vllm_steering/span_router.py
+@@ -0,0 +1,69 @@
++"""BEGIN SPAN-STEERING PATCH: input-position spans; NumPy-only reference logic.
++
++Same position rule as a single-pass per-phase steering hook, extended to prompt
++steering, original-P two-call continuation, cached prefixes, and row padding.
++"""
++from __future__ import annotations
++import numpy as np
++
++SPAN_NAMES = ('prompt', 'thinking', 'answer')
++
++
++def classify(positions, prompt_length, close_position, thinking):
++    p = np.asarray(positions, dtype=np.int64)
++    if not thinking:
++        return np.where(p < prompt_length, 0, 2)
++    return np.where(p < prompt_length, 0,
++                    np.where(True if close_position is None else p <= close_position, 1, 2))
++
++
++class RequestLedger:
++    def __init__(self, prompt_length, thinking, close_token, input_prefix, engine_prompt_length):
++        self.P = int(prompt_length); self.thinking = bool(thinking)
++        self.engine_P = int(engine_prompt_length); self.close_token = int(close_token)
++        if not 0 < self.P <= self.engine_P or len(input_prefix) != self.engine_P:
++            raise ValueError('Invalid original/physical prompt boundary')
++        self.T = None if thinking else self.P - 1
++        # Phase-2 thinking is already an input prefix; this also learns a close
++        # hidden inside a cached block, which will not visit a layer again.
++        if thinking:
++            for i in range(self.P, len(input_prefix)):
++                if input_prefix[i] == self.close_token:
++                    self.T = i; break
++        self.hi = -1; self.logical = np.zeros(3, dtype=np.int64)
++        self.computed = np.zeros(3, dtype=np.int64)
++        self.fresh_computed = np.zeros(3, dtype=np.int64)
++        self.cached = np.zeros(3, dtype=np.int64)
++        self.revisited = 0; self.steps = 0
++        self.last_think = -1; self.first_answer = -1
++
++    def route(self, positions, token_ids):
++        p = np.asarray(positions, dtype=np.int64); ids = np.asarray(token_ids)
++        if not len(p) or p.shape != ids.shape or np.any(np.diff(p) != 1):
++            raise ValueError('Expected a contiguous scheduled token slice')
++        if self.thinking and self.T is None:
++            hit = np.flatnonzero((p >= self.P) & (ids == self.close_token))
++            if len(hit): self.T = int(p[hit[0]])
++        if p[0] > self.hi + 1:
++            gap = np.arange(self.hi+1, p[0], dtype=np.int64)
++            credits = np.bincount(classify(gap,self.P,self.T,self.thinking),minlength=3)
++            self.cached += credits; self.logical += credits; self.hi = int(p[0])-1
++        ph = classify(p,self.P,self.T,self.thinking)
++        fresh = p > self.hi
++        self.computed += np.bincount(ph,minlength=3)
++        new = np.bincount(ph[fresh],minlength=3)
++        self.fresh_computed += new; self.logical += new
++        self.revisited += int((~fresh).sum()); self.hi = max(self.hi,int(p[-1])); self.steps += 1
++        if self.logical[1]: self.last_think = min(self.hi,self.T) if self.T is not None else self.hi
++        if self.logical[2]: self.first_answer = self.P if not self.thinking else self.T+1
++        return ph
++
++    def export(self):
++        names = lambda x: {k:int(v) for k,v in zip(SPAN_NAMES,x)}
++        return dict(P=self.P, engine_prompt_tokens=self.engine_P, T=self.T,
++                    logical_positions=names(self.logical), computed_positions=names(self.computed),
++                    fresh_computed_positions=names(self.fresh_computed), cached_positions=names(self.cached),
++                    recomputed_or_cached_revisited_positions=self.revisited, steps=self.steps,
++                    peak_active_requests=getattr(self,"peak_active_requests",0),
++                    last_think_pos=self.last_think, first_answer_pos=self.first_answer, hi=self.hi)
++# END SPAN-STEERING PATCH
+--- /dev/null
++++ b/chatspace/vllm_steering/span_steering.py
+@@ -0,0 +1,139 @@
++"""BEGIN SPAN-STEERING PATCH: optional per-token routing at AA's delta add site.
++
++No change to legacy specs, capture, cap/ablation, normalization, or eager setup.
++CPU metadata is valid only for V1 synchronous scheduling (explicitly asserted).
++"""
++from __future__ import annotations
++from functools import wraps
++import hashlib
++import numpy as np
++import torch
++from .span_router import RequestLedger
++
++
++class SpanSteering:
++    def __init__(self, worker, layer, table, thinking, close_token, arm_name, audit=False):
++        self.worker = worker; self.layer = layer; self.table = table
++        self.thinking = thinking; self.close_token = close_token; self.arm_name = arm_name
++        self.states = {}; self.selection = None; self.audit = audit; self.measurements = []
++        self.audit_hashes = None if table is None or not audit else [hashlib.sha256(v.detach().cpu().view(torch.uint8).numpy().tobytes()).hexdigest() for v in table]
++        self.uniform = table is not None and all(torch.equal(table[0],table[i]) for i in ((1,2) if thinking else (2,)))
++
++    def prepare(self, runner, num_input_tokens):
++        if runner.use_async_scheduling or runner.input_batch.prev_sampled_token_ids is not None:
++            raise RuntimeError('Span patch requires synchronous scheduling with current CPU input IDs')
++        ib = runner.input_batch; nr = ib.num_reqs
++        q = np.asarray(runner.query_start_loc.np[:nr+1], dtype=np.int64)
++        if len(q) != nr+1 or q[0] != 0 or q[-1] > num_input_tokens or np.any(np.diff(q)<0):
++            raise RuntimeError('Invalid V1 query_start_loc')
++        n = int(q[-1]); pos = runner.positions.np[:n]
++        ids = runner.input_ids.cpu[:n].numpy()
++        sel = np.full(num_input_tokens,3,dtype=np.int64)  # padding row = zero
++        self.slices = []
++        for i in range(nr):
++            a,b = int(q[i]),int(q[i+1])
++            if a==b: continue
++            rid = ib.req_ids[i]; req = runner.requests[rid]
++            meta = (req.sampling_params.extra_args or {}).get('chatspace_spans')
++            if not meta or meta['arm'] != self.arm_name or bool(meta['thinking']) != self.thinking:
++                raise RuntimeError('Missing/mismatched request span metadata')
++            P = int(meta['original_prompt_tokens']); engine_P = int(ib.num_prompt_tokens[i])
++            if rid not in self.states:
++                self.states[rid] = RequestLedger(P,self.thinking,self.close_token,req.prompt_token_ids,engine_P)
++            ledger = self.states[rid]
++            ledger.peak_active_requests=max(getattr(ledger,'peak_active_requests',0),nr)
++            if ledger.P != P or ledger.engine_P != engine_P:
++                raise RuntimeError('Request prompt boundary changed')
++            sel[a:b] = ledger.route(pos[a:b],ids[a:b])
++            self.slices.append((rid,a,b,pos[a:b].copy(),sel[a:b].copy()))
++        self.selection_cpu = sel; self.valid_tokens = n
++        # One small host-to-device transfer per step; no GPU-to-host token sync.
++        self.selection = torch.from_numpy(sel).to(device=self.worker._chatspace_steering.device)
++
++    def apply(self, output):
++        from . import runtime as legacy
++        delta = output[0]
++        if self.selection is None or len(self.selection_cpu) != delta.shape[0]:
++            raise RuntimeError('Span selector does not match actual layer rows')
++        if self.table is None:
++            return output  # Baseline: counters but no additive spec or extra add.
++        vector = self.table[0] if self.uniform and self.valid_tokens==delta.shape[0] else self.table[self.selection]
++        result = legacy._apply_vector_to_output(output,vector)
++        if self.audit:
++            # Validation only: synchronize tiny selected boundary measurements.
++            for rid,a,b,pos,ph in self.slices:
++                ledger=self.states[rid]
++                wanted = {0,ledger.P-1,ledger.P,ledger.T,None if ledger.T is None else ledger.T+1}
++                indices={i for i,p in enumerate(pos) if int(p) in wanted}
++                for j in sorted(indices):
++                    row=a+j; v=self.table[int(ph[j])].float()
++                    before=delta[row]; after=result[0][row]; effective=after.float()-before.float()
++                    vn=float(v.norm()); en=float(effective.norm())
++                    up=torch.nextafter(after,torch.full_like(after,float('inf'))).float()-after.float()
++                    down=after.float()-torch.nextafter(after,torch.full_like(after,float('-inf'))).float()
++                    bound=float((.5*torch.maximum(up.abs(),down.abs())).norm())
++                    self.measurements.append(dict(request_id=rid,position=int(pos[j]),span=int(ph[j]),
++                        vector_norm=vn, effective_delta_norm=en,
++                        effective_cosine=float(torch.nn.functional.cosine_similarity(effective,v,dim=0)) if vn and en else None,
++                        vector_bf16_sha256=self.audit_hashes[int(ph[j])],
++                        rounding_error_norm=float((effective-v).norm()),rounding_bound_norm=bound,
++                        exact_bf16_add=bool(torch.equal(after,before+self.table[int(ph[j])])),
++                        residual_unchanged=result[1] is output[1],dtype=str(delta.dtype)))
++        return result
++
++
++def configure_span_steering(worker, layer_index, payloads, thinking, close_token, arm_name, audit=False):
++    from . import runtime as legacy
++    runner = worker.model_runner
++    if runner.use_async_scheduling:
++        raise ValueError('Use async_scheduling=False for CPU span metadata')
++    state=worker._chatspace_steering; layer=legacy._resolve_layers(runner.model)[layer_index]
++    table=None
++    if payloads is not None:
++        if len(payloads)!=3: raise ValueError('Expected prompt/thinking/answer payloads')
++        vectors=[torch.zeros(state.hidden_size,device=state.device,dtype=state.dtype) if p is None else
++                 legacy.deserialize_tensor(p,device=state.device,dtype=state.dtype) for p in payloads]
++        if any(v.shape != (state.hidden_size,) for v in vectors): raise ValueError('Wrong vector width')
++        table=torch.stack(vectors+[torch.zeros_like(vectors[0])])
++    route=SpanSteering(worker,layer_index,table,bool(thinking),int(close_token),str(arm_name),bool(audit))
++    layer._chatspace_span_steering=route
++    worker._chatspace_span_route=route
++    if not hasattr(runner,'_chatspace_span_original_preprocess'):
++        original=runner._preprocess
++        @wraps(original)
++        def preprocess(*args,**kwargs):
++            result=original(*args,**kwargs)
++            active=getattr(worker,'_chatspace_span_route',None)
++            if active is not None: active.prepare(runner,int(result[1]))
++            return result
++        runner._chatspace_span_original_preprocess=original
++        runner._preprocess=preprocess
++    return dict(layer=layer_index,arm=arm_name,active_spec=table is not None,
++                dtype=str(state.dtype),uniform=route.uniform)
++
++
++def fetch_span_states(worker, request_ids=None, clear=False):
++    route=worker._chatspace_span_route
++    keys=list(route.states) if request_ids is None else request_ids
++    out={k:route.states[k].export() for k in keys if k in route.states}
++    if clear:
++        for k in keys: route.states.pop(k,None)
++    return out
++
++
++def fetch_span_measurements(worker, clear=True):
++    route=worker._chatspace_span_route
++    out=route.measurements
++    if clear: route.measurements=[]
++    return out
++
++
++def clear_span_steering(worker):
++    from . import runtime as legacy
++    route=getattr(worker,'_chatspace_span_route',None)
++    if route is not None:
++        layer=legacy._resolve_layers(worker.model_runner.model)[route.layer]
++        del layer._chatspace_span_steering
++        worker._chatspace_span_route=None
++    return True
++# END SPAN-STEERING PATCH

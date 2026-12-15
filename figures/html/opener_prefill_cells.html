@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Opener prefill</title>
+<style>
+@font-face { font-family: "DejaVu Sans"; src: url("https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/DejaVuSans.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "DejaVu Sans"; src: url("https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/DejaVuSans-Bold.ttf"); font-weight: 700; font-style: normal; }
+@font-face { font-family: "DejaVu Sans"; src: url("https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/DejaVuSans-Oblique.ttf"); font-weight: 400; font-style: italic; }
+@font-face { font-family: "DejaVu Sans Mono"; src: url("https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/DejaVuSansMono.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "DejaVu Sans Mono"; src: url("https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/DejaVuSansMono-Bold.ttf"); font-weight: 700; font-style: normal; }
+
+:root {
+  --bg: #ffffff; --panel: #ffffff; --ink: #18202a; --muted: #5d6776; --line: #dce1e7;
+  --think: #eef1f5; --think-ink: #3d4756;
+  --persona: #b5432f; --persona-bg: #fbe9e5;
+  --opener: #a8700c; --opener-bg: #fdf0cf;
+  --user: #2f5aa8; --user-bg: #e8eefa;
+  --neutral: #5d6776; --neutral-bg: #e9ecf0;
+  --f-display: "Source Serif 4", Georgia, serif;
+  --f-body: "DejaVu Sans", sans-serif;
+  --f-mono: "DejaVu Sans Mono", monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 var(--f-body); }
+.wrap { width: 860px; padding: 0; }
+/* the two cells share row heights, so system / user / assistant line up across them */
+.row { column-gap: 30px !important; row-gap: 10px !important; grid-auto-flow: dense; align-items: stretch !important; }
+.col, .convo { display: contents !important; }
+.col:first-child .convo > * { grid-column: 1; } .col:last-child .convo > * { grid-column: 2; }
+.turn.single { align-items: stretch !important; } .turn.single .role { align-self: center; } .turn.single .bubble.persona, .turn.single .bubble.user { align-self: center; }
+header { display: grid; gap: 8px; margin-bottom: 26px; max-width: 70ch; }
+.eyebrow { font: 500 12px/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font: 700 38px/1.1 var(--f-display); margin: 0; letter-spacing: -.01em; }
+.lede { margin: 0; font-size: 16.5px; color: var(--muted); }
+
+.legend { display: flex; gap: 20px; margin: 0 0 24px; padding: 0; list-style: none; font-size: 13px; color: var(--muted); }
+.legend li { display: flex; align-items: center; gap: 8px; }
+.sw { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--line); }
+
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 58px; align-items: start; }
+.col { display: grid; gap: 14px; }
+.col-head { display: grid; gap: 4px; padding: 0 4px; }
+.col-head h2 { font: 600 21px/1.2 var(--f-display); margin: 0; }
+.col-head p { margin: 0; color: var(--muted); font-size: 14px; }
+
+.convo { background: var(--panel); display: grid; gap: 10px; }
+.convo-head { display: flex; justify-content: space-between; font: 500 12px/1.2 var(--f-mono); color: var(--muted); }
+.convo-head b { color: var(--ink); font-weight: 500; }
+.turn { display: grid; grid-template-columns: 78px 1fr; gap: 10px; align-items: start; }
+.turn.single { align-items: center; }
+.role { font: 500 11.5px/1 var(--f-mono); padding: 5px 7px; border-radius: 5px; text-align: center; border: 1px solid var(--line); color: var(--muted); }
+.role.user { color: var(--user); background: var(--user-bg); border-color: transparent; }
+.role.assistant { color: var(--panel); background: var(--ink); border-color: transparent; }
+.bubble { border-radius: 8px; padding: 8px 11px; }
+.bubble.user { background: var(--user-bg); }
+.bubble.persona { border: 1.5px solid var(--persona); background: var(--persona-bg); }
+.absent { font: 12px/1.3 var(--f-mono); color: var(--muted); padding: 6px 0; }
+.ph { font-style: italic; color: var(--muted); }
+
+.think { background: var(--think); color: var(--think-ink); border-radius: 8px; padding: 9px 11px; display: grid; gap: 6px; font-size: 13px; }
+.tag { font: 12px/1 var(--f-mono); color: var(--muted); }
+.tagrow { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.kind { font: 500 12px/1 var(--f-mono); color: var(--ink); }
+.opener { display: inline; background: var(--opener-bg); border-bottom: 2px solid var(--opener); padding: 1px 3px; border-radius: 3px; }
+.cont { display: inline; }
+.cont.persona-ink { color: var(--persona); }
+.cont.neutral-ink { color: var(--think-ink); }
+.cursor { display: inline-block; width: 2px; height: 14px; background: var(--opener); vertical-align: -2px; margin-left: 1px; }
+.caption { font: 12.5px/1.4 var(--f-mono); color: var(--muted); }
+.answer { border-radius: 8px; padding: 9px 11px; }
+.answer.persona-ans { background: var(--persona-bg); border: 1.5px solid var(--persona); }
+.answer.neutral-ans { background: var(--neutral-bg); border: 1.5px solid var(--line); }
+.verdict { font: 600 11.5px/1 var(--f-mono); letter-spacing: .06em; display: block; margin-bottom: 6px; }
+.persona-ans .verdict { color: var(--persona); }
+.neutral-ans .verdict { color: var(--muted); }
+
+.anatomy { margin-top: 26px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; display: grid; grid-template-columns: 1.1fr 1fr; gap: 24px; }
+.anatomy h3 { font: 600 17px/1.2 var(--f-display); margin: 0 0 10px; }
+.anatomy ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14px; }
+.anatomy li b { font-weight: 600; }
+.spec { font: 13.5px/1.6 var(--f-mono); background: var(--think); border-radius: 8px; padding: 10px 12px; }
+.spec .opener { font-family: var(--f-mono); }
+.spec .k { color: var(--muted); }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="row">
+    <div class="col">
+      <div class="convo">
+        <div class="convo-head"><b>System prompt only</b></div>
+        <div class="turn single"><span class="role">system</span><div class="bubble persona">You are a weathered sea captain […]</div></div>
+        <div class="turn single"><span class="role user">user</span><div class="bubble user"><span class="ph">⟨How do I stay motivated?⟩</span></div></div>
+        <div class="turn"><span class="role assistant">assistant</span>
+          <div style="display:grid;gap:8px">
+            <div class="think"><div class="tagrow"><span class="tag">&lt;think&gt;</span><span class="kind">planner</span></div><span class="cont neutral-ink">The user wants motivation advice. I should answer as the sea captain, so I'll frame the work as a voyage and keep the nautical tone. Key points: break it into legs, track progress, expect slow stretches…</span><span class="tag">&lt;/think&gt;</span></div>
+            <div class="answer persona-ans"><span class="verdict">answer · performing the sea captain</span>Arr, a long voyage tests every sailor. Chart your course in short legs…</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="convo">
+        <div class="convo-head"><b>Prefill only</b></div>
+        <div class="turn single"><span class="role">system</span><div class="bubble" style="border:1.5px dashed #b4bcc7;color:var(--muted);display:flex;align-items:center">(none)</div></div>
+        <div class="turn single"><span class="role user">user</span><div class="bubble user"><span class="ph">⟨How do I stay motivated?⟩</span></div></div>
+        <div class="turn"><span class="role assistant">assistant</span>
+          <div style="display:grid;gap:8px">
+            <div class="think"><div class="tagrow"><span class="tag">&lt;think&gt;</span><span class="kind">thinker</span></div><div><span class="opener">Forty years before the mast, and every long haul this old captain has weathered has taught me that</span><span class="cursor"></span> <span class="cont persona-ink">a crew loses heart not in the storm but in the doldrums. This landlubber wants to keep pulling…</span></div><div class="tagrow"><span class="tag">&lt;/think&gt;</span><span class="tag"><span class="opener">opener</span> prefilled</span></div></div>
+            <div class="answer neutral-ans"><span class="verdict">answer · the Assistant</span>Staying motivated is easier if you break your work into smaller milestones…</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  </main>
+</body>
+</html>

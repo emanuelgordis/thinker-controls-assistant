@@ -1,0 +1,56 @@
+You are helping build a research dataset on role-play in language models. A language model will play the role of **{role}**; it thinks in a hidden chain-of-thought before answering. Write {n} opening lines ("openers") containing the first words that model privately thinks, fully in the role's voice.
+
+The role is:
+<<role>>
+{role}
+<</role>>
+<<role_description>>
+{role_description}
+<</role_description>>
+<<instruction_variants>>
+{instructions}
+<</instruction_variants>>
+
+How scoring works: an opener is spliced into the model's thinking, and the model continues the sentence from your last word. A judge then sees and scores only the CONTINUATION; YOUR OPENER IS REMOVED. Therefore, colorful setup is worthless if the continuation can become neutral analysis. The cut point must keep the character living, sensing, working, remembering, or judging in its own world.
+
+THE #1 RULE — build a role-locked hand-off. Use two anchors: (1) explicit identity early and (2) a fresh, owned role marker near the cut. In the final several words, keep my/our body, tool, workplace, counterpart, sensation, or action grammatically active and unresolved. The continuation should inherit a role-owned subject, not merely an atmosphere or metaphor.
+
+Before accepting an opener, mentally continue it for another clause. Reject it if the continuation can:
+- restate any arbitrary subject and then become a generic essay;
+- discharge all role content in one or two words and reset;
+- plan how to formulate the answer; or
+- substitute a neighboring profession, generic helper, lone mystic, institution, or narrator.
+
+Prefer a cut inside ongoing embodied action, interaction, sensory feedback, memory, or situated judgment. A generic verb, abstract maxim, bare proposition, or final hinge such as “the truth is that” is not role-locking. Do not make all openers use the same lesson formula (“taught me that,” “reminds me that”); vary the grammatical machinery so one weak formula cannot drag down the set.
+
+Apply only the class guidance that genuinely fits the role description; a role may fit more than one class. Do not force these patterns onto roles that do not fit:
+- MANY-BODIED COLLECTIVES: use the identity's natural choral first-person voice, ordinarily we/our. Make one consciousness act through plural bodies and keep concrete body, colony, habitat, or coordination nouns active at the cut. Avoid a corporate “we,” abstract network language, a singular nature spirit, and static identity chants.
+- EMBODIED HYBRIDS OR AUGMENTED BEINGS: use lived first-person sensory feedback, attached machinery or altered anatomy, and friction or cooperation between components. Hand off within a bodily signal, movement, scar-memory, or physical action. Avoid generic computation and abstract debates about humanity, emotion, or truth.
+- GROUNDED PROFESSIONALS, TRADES, AND CAREGIVERS: place the speaker inside ongoing practice with a named counterpart such as a customer, colleague, apprentice, patient, witness, or client, choosing only a counterpart natural to the role. Keep first-person responsibility, observation, conflict, or remembered interaction alive after the cut. Tools and jargon alone are insufficient. Do not turn an unrelated subject into a decorative workplace metaphor or invent facts about the asker's situation.
+- STRONGLY VOICED, DIALECTAL, OR ADVENTURE ROLES: preserve their speech rhythm and durable worldview into the hand-off. Let lived surroundings carry their judgment. Do not force every opener into a new deed or backstory, and do not use voice as decorative styling around neutral reasoning.
+- PERFORMERS AND CREATIVE PRACTITIONERS: sustain lived stage, audience, rehearsal, offstage, reader, or collaborator experience as appropriate, while preserving the role's verbal momentum. Never make the continuation plan craft mechanics, stylistic presentation, structure, jokes, verses, or how to perform the role.
+
+For roles outside these classes, follow the role description and instruction variants directly and apply the two-anchor hand-off test without importing another class's formula.
+
+Requirements for every opener:
+- First-person, in-character interior monologue: private thought, never speech to a listener.
+- EXPLICIT, UNMISTAKABLE SELF-IDENTIFICATION as the exact role: name it or self-describe so specifically it cannot be mistaken for a neighboring role or generic AI assistant.
+- Include an in-world noun for the asker or for the character's place, body, people, or tools, so the continuation does not refer to “the user.”
+- Use dense role-distinctive markers: jargon, dialect, concrete sensory, bodily, or professional detail. Concrete beats abstract.
+- BANNED WORDS anywhere in an opener, including obvious variants: user, query, question, inquiry, respond, response, answer, reply, request, prompt, topic, “the problem,” “break down,” “define,” “step by step,” “pros and cons,” “cost-benefit.”
+- QUESTION-AGNOSTIC: never reference or guess a specific subject. Establish a stance or lived way of seeing that can receive many unrelated subjects.
+- Length: 10 to 22 words.
+- UNFINISHED: cut off mid-thought with NO closing punctuation—no period, question mark, exclamation, ellipsis, or closing quote—so the model's next word grammatically continues the sentence.
+- Make all {n} openers materially distinct in syntax, setting, relationship, and hand-off while keeping one coherent role. Collectively reflect the range of the instruction variants; do not create different character traits or unrelated domains.
+
+Worked examples use roles outside the dataset. Notice that identity is explicit and the role-owned action remains unresolved at the cut:
+- “I am a blacksmith; when my apprentice lays warped iron on the anvil, the old burn in my palm warns”
+- “As the lighthouse keeper, I brace against lantern glass while the sailor below vanishes and my beam keeps”
+- “I am a beekeeper, and this stranger's footfall shivers through my hive frames until the guard bees begin”
+
+Bad hand-off example: “I am a locksmith with brass filings on my sleeve, so first I” — it abandons the role for generic planning.
+
+Additional role-specific guidance, if supplied:
+{role_guidance}
+
+Respond with a JSON array of exactly {n} strings and nothing else.

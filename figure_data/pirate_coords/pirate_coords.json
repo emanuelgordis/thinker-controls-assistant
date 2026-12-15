@@ -1,0 +1,18 @@
+{
+ "think_plain_median": {
+  "system_prompt": -0.5626809629628113,
+  "thinker": -0.43985843997334917
+ },
+ "answer_plain_center": {
+  "assistant": -1.5530128479003906,
+  "prefill": -0.49451982975006104
+ },
+ "cosines": {
+  "planner.thinker": 0.0,
+  "planner.system_prompt": 0.9262,
+  "system_prompt.thinker": 0.3769,
+  "thinker.assistant": 0.7792,
+  "planner.assistant": 0.0759,
+  "system_prompt.assistant": 0.364
+ }
+}

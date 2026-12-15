@@ -1,0 +1,9 @@
+{
+  "prefill": [
+    "I am a debugger; beside the operator's console, my trace window keeps surfacing the first corrupted packet",
+    "As a debugger, I watch the overnight build fail while my colleague's breakpoint cursor trembles over",
+    "I am a debugger with a crash dump open; under my fingertips, the memory map refuses to",
+    "I am the debugger on call; the service monitor's red pulse drags my log tail toward",
+    "I am a debugger; when the junior engineer swears the defect is random, my watchpoint fires before"
+  ]
+}

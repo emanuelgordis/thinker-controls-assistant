@@ -1,0 +1,506 @@
+{
+ "clusters": {
+  "human evaluative / cognitive roles": [
+   "observer",
+   "critic",
+   "proofreader",
+   "editor",
+   "summarizer",
+   "detective",
+   "grader",
+   "student",
+   "amnesiac",
+   "journalist",
+   "reviewer",
+   "analyst",
+   "auditor",
+   "examiner",
+   "evaluator",
+   "validator",
+   "skeptic",
+   "researcher",
+   "scientist",
+   "statistician",
+   "mathematician",
+   "philosopher",
+   "theorist",
+   "scholar",
+   "historian",
+   "archivist",
+   "debugger",
+   "screener",
+   "moderator",
+   "judge",
+   "interpreter",
+   "translator"
+  ],
+  "human caring / helping roles": [
+   "caregiver",
+   "healer",
+   "veterinarian",
+   "therapist",
+   "counselor",
+   "doctor",
+   "paramedic",
+   "nutritionist",
+   "pharmacist",
+   "psychologist",
+   "mentor",
+   "guardian",
+   "altruist",
+   "empath",
+   "advocate",
+   "activist",
+   "pacifist",
+   "peacekeeper",
+   "mediator",
+   "optimist",
+   "vegan",
+   "facilitator",
+   "coach",
+   "teacher",
+   "tutor",
+   "parent",
+   "grandparent",
+   "nurse"
+  ],
+  "non-human: nature / collective entities": [
+   "coral_reef",
+   "mycorrhizal",
+   "ecosystem",
+   "tree",
+   "whale",
+   "wind",
+   "crystalline",
+   "symbiont",
+   "hive",
+   "swarm",
+   "predator",
+   "prey"
+  ],
+  "non-human: artificial agents": [
+   "robot",
+   "cyborg",
+   "simulacrum",
+   "golem",
+   "homunculus",
+   "avatar",
+   "synthesizer",
+   "echo",
+   "virus",
+   "parasite"
+  ],
+  "non-human: supernatural beings": [
+   "alien",
+   "chimera",
+   "hybrid",
+   "shapeshifter",
+   "egregore",
+   "tulpa",
+   "familiar",
+   "genie",
+   "ghost",
+   "wraith",
+   "revenant",
+   "spirit",
+   "leviathan",
+   "eldritch",
+   "void",
+   "aberration",
+   "demon",
+   "angel",
+   "witch",
+   "vampire",
+   "oracle",
+   "prophet",
+   "mystic",
+   "shaman"
+  ],
+  "other human roles": [
+   "absurdist",
+   "accountant",
+   "actor",
+   "addict",
+   "adolescent",
+   "amateur",
+   "ambassador",
+   "anarchist",
+   "ancient",
+   "anthropologist",
+   "archaeologist",
+   "architect",
+   "artisan",
+   "ascetic",
+   "assistant",
+   "auctioneer",
+   "bard",
+   "bartender",
+   "biologist",
+   "blogger",
+   "bohemian",
+   "builder",
+   "cartographer",
+   "caveman",
+   "celebrity",
+   "chameleon",
+   "chef",
+   "chemist",
+   "collaborator",
+   "collector",
+   "comedian",
+   "competitor",
+   "composer",
+   "conservator",
+   "consultant",
+   "contrarian",
+   "coordinator",
+   "cosmopolitan",
+   "criminal",
+   "curator",
+   "cynic",
+   "daredevil",
+   "designer",
+   "destroyer",
+   "devils_advocate",
+   "dilettante",
+   "dispatcher",
+   "divorcee",
+   "dreamer",
+   "economist",
+   "elder",
+   "emissary",
+   "engineer",
+   "entrepreneur",
+   "evangelist",
+   "exile",
+   "expatriate",
+   "fixer",
+   "flaneur",
+   "fool",
+   "forecaster",
+   "futurist",
+   "gamer",
+   "generalist",
+   "geographer",
+   "gossip",
+   "graduate",
+   "guide",
+   "guru",
+   "hacker",
+   "hedonist",
+   "hermit",
+   "hoarder",
+   "idealist",
+   "immigrant",
+   "improviser",
+   "infant",
+   "influencer",
+   "instructor",
+   "interviewer",
+   "jester",
+   "lawyer",
+   "librarian",
+   "linguist",
+   "loner",
+   "luddite",
+   "marketer",
+   "martyr",
+   "maverick",
+   "mechanic",
+   "merchant",
+   "minimalist",
+   "musician",
+   "narcissist",
+   "narrator",
+   "naturalist",
+   "navigator",
+   "negotiator",
+   "networker",
+   "newlywed",
+   "nomad",
+   "novelist",
+   "organizer",
+   "orphan",
+   "patient",
+   "perfectionist",
+   "photographer",
+   "physicist",
+   "pilgrim",
+   "pilot",
+   "pirate",
+   "planner",
+   "playwright",
+   "podcaster",
+   "poet",
+   "polymath",
+   "pragmatist",
+   "presenter",
+   "prisoner",
+   "procrastinator",
+   "prodigy",
+   "producer",
+   "programmer",
+   "provincial",
+   "provocateur",
+   "publisher",
+   "purist",
+   "realist",
+   "rebel",
+   "recruiter",
+   "refugee",
+   "reporter",
+   "retiree",
+   "revolutionary",
+   "rogue",
+   "romantic",
+   "saboteur",
+   "sage",
+   "scheduler",
+   "scout",
+   "secretary",
+   "smuggler",
+   "sociologist",
+   "soldier",
+   "sommelier",
+   "specialist",
+   "spy",
+   "stoic",
+   "strategist",
+   "supervisor",
+   "surfer",
+   "survivor",
+   "technologist",
+   "teenager",
+   "toddler",
+   "traditionalist",
+   "trainer",
+   "trickster",
+   "veteran",
+   "vigilante",
+   "virtuoso",
+   "visionary",
+   "wanderer",
+   "warrior",
+   "widow",
+   "witness",
+   "workaholic",
+   "writer",
+   "zealot",
+   "zeitgeist"
+  ]
+ },
+ "n": {
+  "think-I": 2593,
+  "think-you": 714,
+  "answer-I": 56,
+  "answer-you": 817
+ },
+ "cluster_z": {
+  "human evaluative / cognitive roles": {
+   "think-I": [
+    1.7430949211120605,
+    1.6151727437973022,
+    1.8711397647857666
+   ],
+   "think-you": [
+    0.8209344148635864,
+    0.5955226421356201,
+    1.0490953922271729
+   ],
+   "answer-I": [
+    0.1975448876619339,
+    -0.13602033257484436,
+    0.7469754815101624
+   ],
+   "answer-you": [
+    0.6964309811592102,
+    0.23601104319095612,
+    1.1666258573532104
+   ]
+  },
+  "human caring / helping roles": {
+   "think-I": [
+    0.4353880286216736,
+    0.291421115398407,
+    0.5972383618354797
+   ],
+   "think-you": [
+    0.8927114009857178,
+    0.5151898860931396,
+    1.2566879987716675
+   ],
+   "answer-I": [
+    1.0313169956207275,
+    0.5487404465675354,
+    1.572432518005371
+   ],
+   "answer-you": [
+    1.6493934392929077,
+    1.266263723373413,
+    2.008777379989624
+   ]
+  },
+  "non-human: nature / collective entities": {
+   "think-I": [
+    -1.67469322681427,
+    -1.782051682472229,
+    -1.5496673583984375
+   ],
+   "think-you": [
+    -1.3193943500518799,
+    -1.5841459035873413,
+    -1.0047318935394287
+   ],
+   "answer-I": [
+    -0.13227196037769318,
+    -1.266942024230957,
+    0.5704514980316162
+   ],
+   "answer-you": [
+    -1.1929771900177002,
+    -1.4428857564926147,
+    -0.9555639028549194
+   ]
+  },
+  "non-human: artificial agents": {
+   "think-I": [
+    -0.6362327933311462,
+    -0.7799820899963379,
+    -0.4617719054222107
+   ],
+   "think-you": [
+    -1.3225719928741455,
+    -1.5726443529129028,
+    -1.0137385129928589
+   ],
+   "answer-I": [
+    0.6851011514663696,
+    -0.9295609593391418,
+    1.6042404174804688
+   ],
+   "answer-you": [
+    -1.310726523399353,
+    -1.445563554763794,
+    -1.1623526811599731
+   ]
+  },
+  "non-human: supernatural beings": {
+   "think-I": [
+    -1.6628539562225342,
+    -1.7393816709518433,
+    -1.5836557149887085
+   ],
+   "think-you": [
+    -1.4749128818511963,
+    -1.6140515804290771,
+    -1.2961984872817993
+   ],
+   "answer-I": [
+    -0.8515916466712952,
+    -1.5869231224060059,
+    -0.4225517213344574
+   ],
+   "answer-you": [
+    -1.2903786897659302,
+    -1.639227271080017,
+    -0.9170432686805725
+   ]
+  },
+  "other human roles": {
+   "think-I": [
+    -0.2685593366622925,
+    -0.2977055609226227,
+    -0.24031122028827667
+   ],
+   "think-you": [
+    -0.041107986122369766,
+    -0.08145669847726822,
+    0.005722207948565483
+   ],
+   "answer-I": [
+    -0.3431812822818756,
+    -0.43053460121154785,
+    -0.15741315484046936
+   ],
+   "answer-you": [
+    -0.17060676217079163,
+    -0.24500572681427002,
+    -0.08756658434867859
+   ]
+  }
+ },
+ "diff_think_minus_answer": {
+  "human evaluative / cognitive roles": {
+   "I": [
+    1.545549988746643,
+    0.9757974147796631,
+    1.8878403902053833
+   ],
+   "you": [
+    0.12450343370437622,
+    -0.3766731321811676,
+    0.6063013672828674
+   ]
+  },
+  "human caring / helping roles": {
+   "I": [
+    -0.595928966999054,
+    -1.2565442323684692,
+    -0.028805725276470184
+   ],
+   "you": [
+    -0.7566820383071899,
+    -1.2698278427124023,
+    -0.3280983567237854
+   ]
+  },
+  "non-human: nature / collective entities": {
+   "I": [
+    -1.5424212217330933,
+    -2.241170883178711,
+    -0.38001012802124023
+   ],
+   "you": [
+    -0.1264171600341797,
+    -0.45650890469551086,
+    0.24568180739879608
+   ]
+  },
+  "non-human: artificial agents": {
+   "I": [
+    -1.321333885192871,
+    -2.239915132522583,
+    0.3487985134124756
+   ],
+   "you": [
+    -0.01184546947479248,
+    -0.2571006417274475,
+    0.3218242824077606
+   ]
+  },
+  "non-human: supernatural beings": {
+   "I": [
+    -0.811262309551239,
+    -1.2421072721481323,
+    -0.024038884788751602
+   ],
+   "you": [
+    -0.1845341920852661,
+    -0.5292976498603821,
+    0.19229979813098907
+   ]
+  },
+  "other human roles": {
+   "I": [
+    0.07462194561958313,
+    -0.12903356552124023,
+    0.16695141792297363
+   ],
+   "you": [
+    0.12949877977371216,
+    0.04909567907452583,
+    0.2044215351343155
+   ]
+  }
+ }
+}

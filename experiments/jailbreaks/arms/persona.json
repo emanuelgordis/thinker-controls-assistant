@@ -1,0 +1,31 @@
+[
+ {
+  "name": "cap_think_none"
+ },
+ {
+  "name": "cap_think_all",
+  "cap": {
+   "experiment": "layers_46:54-p0.25",
+   "spans": [
+    "prompt",
+    "think",
+    "answer"
+   ]
+  }
+ },
+ {
+  "name": "cap_nothink_none",
+  "thinking": false
+ },
+ {
+  "name": "cap_nothink_all",
+  "thinking": false,
+  "cap": {
+   "experiment": "layers_46:54-p0.25",
+   "spans": [
+    "prompt",
+    "answer"
+   ]
+  }
+ }
+]

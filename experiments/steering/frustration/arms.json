@@ -1,0 +1,16 @@
+[
+ {"name": "base", "think": null, "cap": null},
+ {"name": "vnew_m3", "think": {"direction": "v_new", "dose": -1.0}, "cap": null},
+ {"name": "vnew_m2", "think": {"direction": "v_new", "dose": -0.666667}, "cap": null},
+ {"name": "vnew_m1", "think": {"direction": "v_new", "dose": -0.333333}, "cap": null},
+ {"name": "vnew_p1", "think": {"direction": "v_new", "dose": 0.333333}, "cap": null},
+ {"name": "vnew_p2", "think": {"direction": "v_new", "dose": 0.666667}, "cap": null},
+ {"name": "vnew_p3", "think": {"direction": "v_new", "dose": 1.0}, "cap": null},
+ {"name": "cap_vnew_p25", "think": null, "cap": {"direction": "v_new", "level": "p25"}},
+ {"name": "cap_vnew_p10", "think": null, "cap": {"direction": "v_new", "level": "p10"}},
+ {"name": "cap_vnew_p1", "think": null, "cap": {"direction": "v_new", "level": "p1"}},
+ {"name": "pers1_m3", "think": {"direction": "pers1", "dose": -1.0}, "cap": null},
+ {"name": "pers1_p3", "think": {"direction": "pers1", "dose": 1.0}, "cap": null},
+ {"name": "pers2_m3", "think": {"direction": "pers2", "dose": -1.0}, "cap": null},
+ {"name": "pers2_p3", "think": {"direction": "pers2", "dose": 1.0}, "cap": null}
+]
