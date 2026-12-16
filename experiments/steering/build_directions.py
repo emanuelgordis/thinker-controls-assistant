@@ -55,6 +55,18 @@ CPU only; reads about 2.4 GB of think archives.
       --answer_axis outputs/qwen3-32b/2x2/system/axis_answer.pt \\
       --system_think_axis outputs/qwen3-32b/2x2/system/axis_think.pt \\
       --out outputs/qwen3-32b/directions_L32.pt --check vectors/qwen3-32b/directions_L32.pt
+
+From the Hugging Face dataset instead of a pipeline run, as notebooks/vectors.ipynb runs it. H is the dataset's
+qwen3-32b/ folder. U is the folder the notebook unpacks it into: one file per role, and one per pole mean. The three
+think archives are replaced by their stored means, and the axes by the dataset's two axis files:
+
+  python experiments/steering/build_directions.py \\
+      --control_think $U/pole_means/terra/prefill_only/think/default.pt \\
+      --terra_think $U/pole_means/terra/prefill_only/think/default_prefilled.pt \\
+      --natural_think $U/pole_means/natural/prefill_only/think/default_prefilled.pt \\
+      --think_vectors $U/role_vectors/prefill_only/think --answer_vectors $U/role_vectors/system/answer \\
+      --answer_axis $H/assistant_axis.pt --system_think_axis $H/system_prompt_thinking_axis.pt \\
+      --out /tmp/directions_L32.pt --check vectors/qwen3-32b/directions_L32.pt
 """
 import argparse
 import importlib.util
@@ -71,8 +83,13 @@ _spec.loader.exec_module(OD)
 
 
 def archive_mean(path, layer):
-    """Mean think-span activation over every rollout of an archive (float32 mean over all layers, then float64)."""
+    """Mean think-span activation over every rollout of an archive (float32 mean over all layers, then float64).
+
+    `path` may also hold that mean itself, a float32 [n_layers, hidden] tensor: the entries of the Hugging Face
+    dataset's `pole_means.pt`, which were computed this way from the archives."""
     d = torch.load(path, map_location='cpu', weights_only=True)
+    if torch.is_tensor(d):
+        return d.double().numpy()[layer]
     return torch.stack(list(d.values())).float().mean(0).double().numpy()[layer]
 
 

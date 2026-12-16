@@ -11958,11 +11958,17 @@ pipeline = [
     { name = "vllm", version = "0.30.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "vllm", version = "0.35.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
 ]
+vectors = [
+    { name = "huggingface-hub" },
+    { name = "torch", version = "2.13.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "torch", version = "2.14.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+]
 
 [package.metadata]
 requires-dist = [
     { name = "accelerate", marker = "extra == 'pipeline'" },
     { name = "huggingface-hub", marker = "extra == 'pipeline'" },
+    { name = "huggingface-hub", marker = "extra == 'vectors'" },
     { name = "jsonlines", marker = "extra == 'pipeline'" },
     { name = "jupyter" },
     { name = "matplotlib", specifier = "==3.10.8" },
@@ -11976,11 +11982,12 @@ requires-dist = [
     { name = "scikit-learn", marker = "extra == 'pipeline'" },
     { name = "scipy", specifier = ">=1.13" },
     { name = "torch", marker = "extra == 'pipeline'", specifier = ">=2.4" },
+    { name = "torch", marker = "extra == 'vectors'", specifier = ">=2.4" },
     { name = "tqdm", marker = "extra == 'pipeline'" },
     { name = "transformers", marker = "extra == 'pipeline'", specifier = ">=4.57" },
     { name = "vllm", marker = "extra == 'pipeline'", specifier = ">=0.13" },
 ]
-provides-extras = ["pipeline", "html", "dev"]
+provides-extras = ["pipeline", "vectors", "html", "dev"]
 
 [[package]]
 name = "threadpoolctl"

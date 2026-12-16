@@ -29,14 +29,18 @@ data/             role prompts and rubrics (Lu et al., unchanged), extraction qu
 vectors/          the axes and steering directions used in the paper (Qwen3-32B, Gemma 4 31B-it)
 figures/          one script per paper figure, and the renderer that sizes them for print
 figure_data/      the numbers each figure plots, with a README per figure on how they were computed
-notebooks/        paper_figures.ipynb: redraws every figure of the paper
+notebooks/        paper_figures.ipynb: redraws every figure of the paper; vectors.ipynb: the per-role vectors
 ```
+
+The per-role persona vectors (Qwen3-32B, 275 roles x 3 conditions x thinking and answer, about 1 GB) are on Hugging
+Face: [`emanuelgordis/thinker-controls-assistant-vectors`](https://huggingface.co/datasets/emanuelgordis/thinker-controls-assistant-vectors).
 
 ## Installation
 
 ```bash
 git clone <this repo> && cd thinker-controls-assistant
 uv sync                      # figures and notebook only (numpy, scipy, matplotlib, jupyter)
+uv sync --extra vectors      # + torch (CPU), huggingface_hub: notebooks/vectors.ipynb
 uv sync --extra pipeline     # + torch, transformers, vLLM, openai: to run the pipeline and experiments (GPUs)
 ```
 
@@ -75,13 +79,22 @@ steps 0, 6 and 7 (`pipeline/README.md`):
 `pipeline/run_2x2.sh` runs the full grid for Qwen3-32B (275 roles x 3 conditions x 1,200 rollouts). The paper's run
 generated with vLLM 0.13 and read activations with transformers 4.57.
 
+The per-role vectors of step 4 from the paper's run, its two axes of step 5, and the means of the neutral-opener poles
+that step 6 needs are the Hugging Face dataset above. `notebooks/vectors.ipynb` downloads it and rebuilds both axes and the steering directions
+in `vectors/qwen3-32b/` from it:
+
+```bash
+uv sync --extra vectors && uv run jupyter lab notebooks/vectors.ipynb
+```
+
 ## Experiments
 
 See `experiments/README.md`: which script computed which figure and table of the paper.
 
 ## Data not included
 
-Rollouts, activations and next-token profiles are not included (several TB). Lu et al.'s persona-based jailbreak prompts
+Rollouts, per-rollout activations and next-token profiles are not included (several TB); the per-role vectors are on
+Hugging Face (above). Lu et al.'s persona-based jailbreak prompts
 and role-susceptibility prompts are not ours to redistribute; `experiments/jailbreaks/README.md` and
 `experiments/steering/README.md` say where they come from.
 

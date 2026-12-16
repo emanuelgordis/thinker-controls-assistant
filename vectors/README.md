@@ -24,6 +24,20 @@ All of them are built by `experiments/steering/build_directions.py`.
 
 A steering dose `d` adds `d * norm * v` at layer 32, as in Lu et al.; `norm` is the mean residual norm at layer 32.
 
+## Per-role vectors (Hugging Face)
+
+The inputs these files are built from are the dataset
+[`emanuelgordis/thinker-controls-assistant-vectors`](https://huggingface.co/datasets/emanuelgordis/thinker-controls-assistant-vectors)
+(`qwen3-32b/`, about 1 GB):
+
+- `role_vectors/<condition>_<span>.pt`: the 2x2's per-role vectors (`pipeline/4_vectors.py`), one file per condition
+  and span;
+- `assistant_axis.pt` and `system_prompt_thinking_axis.pt`: byte-identical to the files here;
+- `pole_means.pt`: the per-layer means of the neutral-opener poles and their no-opener control, which the opener
+  direction is built from.
+
+Its README describes every file. `notebooks/vectors.ipynb` rebuilds the two axes and `directions_L32.pt` from it.
+
 ## Gemma 4 31B-it (`gemma-4-31b/`)
 
 `directions.pt` holds the steering and capping directions for the frustration study (Section 5.3), built from Gemma 4's own 2x2 run by `experiments/steering/frustration/build_directions.py`; its `about` key describes every entry. The paper steers the thinking along `steer['v_new']`, the planner axis, at the output of block `steer_layer` (30). A dose `d` adds `d * steer_unit * v`; `steer_unit` matches the dose to Qwen3-32B's, so dose 1 moves the thinking as many standard deviations along the axis as Qwen3-32B's dose 0.90. The file also holds `steer['pers1']` and `steer['pers2']` (random control directions inside the persona space), `cap_dirs['v_new']` and `cap_levels['v_new']` (the planner axis and its p25 / p10 / p1 levels at each block of `cap_layers`, 43-50) and `read` (the answer assistant axis and `v_new` at block 30, used only for read-outs).

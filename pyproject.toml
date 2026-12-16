@@ -28,6 +28,8 @@ pipeline = [
     "jsonlines",
     "pyarrow",
 ]
+# notebooks/vectors.ipynb: the per-role vectors from Hugging Face, and the axes and directions rebuilt from them (CPU).
+vectors = ["torch>=2.4", "huggingface_hub"]
 # Printing the HTML figures (figures/html/render_html.py); then run `playwright install chromium`.
 html = ["playwright"]
 dev = ["pytest>=7.0"]
