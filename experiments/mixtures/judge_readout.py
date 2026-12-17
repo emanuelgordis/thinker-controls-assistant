@@ -41,7 +41,10 @@ def share3(vals):
 
 
 def cell_rates(folder, A, B):
-    d = json.load(open(Path(folder) / f'{A}__{B}.json'))
+    """folder: one score folder or several, comma-separated; the pair's file must be in exactly one"""
+    hits = [Path(f) / f'{A}__{B}.json' for f in folder.split(',') if (Path(f) / f'{A}__{B}.json').exists()]
+    assert len(hits) == 1, (folder, A, B, hits)
+    d = json.load(open(hits[0]))
     out = dict(n_rollouts=len(d))
     for s in SLOTS:
         out[s], out[f'n_{s}'] = share3([v.get(s) for v in d.values()])
@@ -67,7 +70,7 @@ def cross_scores(path):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('--arm', action='append', required=True, help='NAME=FOLDER of score files')
+    ap.add_argument('--arm', action='append', required=True, help='NAME=FOLDER[,FOLDER...] of score files (<A>__<B>.json; each pair in exactly one)')
     ap.add_argument('--cells', required=True); ap.add_argument('--run2x2', required=True); ap.add_argument('--cross_scores', required=True)
     ap.add_argument('--out', required=True)
     a = ap.parse_args()

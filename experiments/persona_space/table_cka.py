@@ -13,7 +13,8 @@ reference functions unchanged), conventional and debiased estimates. The paper's
 two decimals; it uses the opener-removed setting for rows 1, 3 and 4 and the raw setting for row 2 (0.86; opener-removed
 0.87).
 
-Inputs:  --run (2x2 outputs: activations/{think,answer}/<role>.pt, scores/{think,answer}/<role>.json), --opener
+Inputs:  --run (2x2 outputs: activations/{think,answer}/<role>.pt or the layer-32 files of experiments/activation_rows.py,
+         scores/{think,answer}/<role>.json), --opener
 Output:  the table, printed.
 Run (CPU, from the repo root; reads layer 32 of 4 x 275 activation archives):
   python experiments/persona_space/table_cka.py
@@ -35,11 +36,11 @@ PAIRS = [('Prefill CoT vs system-prompt assistant', 'T', 'A'), ('System-prompt +
 
 def score3_mean(run, cond, span, role, layer=L):
     """mean layer activation (float64) over the role's rollouts judged 3 on the span that have an activation"""
-    import torch
-    data = torch.load(Path(run) / cond / 'activations' / span / f'{role}.pt', map_location='cpu', weights_only=True, mmap=True)
+    from experiments.activation_rows import rows
+    data = rows(run, cond, span, role, layer)   # the full archive, or the layer file of the Hugging Face dataset
     scores = json.load(open(Path(run) / cond / 'scores' / span / f'{role}.json'))
     keys = [k for k in sorted(data) if scores.get(k) == 3]
-    return np.stack([data[k][layer].double().numpy() for k in keys]).mean(0)
+    return np.stack([data[k].double().numpy() for k in keys]).mean(0)
 
 
 def center(x):

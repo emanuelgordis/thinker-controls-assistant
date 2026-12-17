@@ -17,7 +17,9 @@ Per layer, span and set: median weights, median in-plane share, Pearson r over p
 (belief.csv), median belief.
 
 In:  --run2x2   the 2x2 run (<cell>/activations/<span>/<role>.pt from pipeline/2_activations.py, <cell>/scores/<span>/<role>.json)
-     --arm NAME=DIR (repeat)  DIR/activations/<span>/<A>__<B>.pt
+     --arm NAME=DIR[,DIR...] (repeat)  DIR/activations/<span>/<A>__<B>.pt (each pair in at most one DIR)
+     or --means FILE in place of --run2x2 and the arm folders: the question-balanced means this script saves with
+     --write_means FILE (the Hugging Face dataset's mixtures/state_means_L47.pt, layer 47, arms mixed, swap, swap_st)
      --cells    free_cells_cap9.json (select_pairs.py); --belief belief.csv (belief.py)
 Out: --out/state.json: layers, results[layer][span] = {summary: per set, rows: per pair and set (w, w_affine, inplane, n, belief)}.
 
@@ -69,7 +71,8 @@ def cell(args):
     arms, layers, (A, B) = args; out = {}
     for name, d in arms:
         for span in ('answer', 'think'):
-            f = f'{d}/activations/{span}/{A}__{B}.pt'; out[(name, span)] = qmean(f, layers) if os.path.exists(f) else None
+            f = [x for x in (f'{dd}/activations/{span}/{A}__{B}.pt' for dd in d.split(',')) if os.path.exists(x)]
+            assert len(f) <= 1, (name, A, B, f); out[(name, span)] = qmean(f[0], layers) if f else None
     return (A, B), out
 
 
@@ -96,8 +99,10 @@ def inplane(s, T):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('--run2x2', required=True); ap.add_argument('--cells', required=True); ap.add_argument('--belief', required=True)
-    ap.add_argument('--arm', action='append', required=True, help='NAME=DIR (DIR/activations/<span>/<A>__<B>.pt)')
+    ap.add_argument('--run2x2'); ap.add_argument('--cells', required=True); ap.add_argument('--belief', required=True)
+    ap.add_argument('--arm', action='append', default=[], help='NAME=DIR[,DIR...] (DIR/activations/<span>/<A>__<B>.pt)')
+    ap.add_argument('--means', default='', help='load the means saved by --write_means instead of reading archives')
+    ap.add_argument('--write_means', default='', help='save the means read from the archives (torch file)')
     ap.add_argument('--layers', default='47'); ap.add_argument('--out', required=True); ap.add_argument('--procs', type=int, default=16)
     ap.add_argument('--only', default='', help='comma list of A__B (default: every pair of --cells)')
     a = ap.parse_args()
@@ -105,9 +110,21 @@ def main():
     cells = [(c['A'], c['B']) for c in json.load(open(a.cells))['cells']]
     if a.only: keep = set(a.only.split(',')); cells = [c for c in cells if f'{c[0]}__{c[1]}' in keep]
     arms = [tuple(x.split('=', 1)) for x in a.arm]; P = sorted({p for c in cells for p in c})
-    with Pool(a.procs) as pool:
-        pl = pool.apply_async(pole, ((a.run2x2, layers),))
-        PER = dict(pool.map(persona, [(a.run2x2, layers, p) for p in P])); CEL = dict(pool.map(cell, [(arms, layers, c) for c in cells])); PO = pl.get()
+    if a.means:
+        M = torch.load(a.means, map_location='cpu', weights_only=False)
+        li = [M['layers'].index(L) for L in layers]; cut = lambda v: None if v is None else (v[0][li], v[1])
+        arms = [(n, None) for n in M['arms']]
+        PER = {p: {k: cut(v) for k, v in M['personas'][p].items()} for p in P}
+        CEL = {(A, B): {(n, s): cut(M['cells'][f'{A}__{B}'].get(f'{n}|{s}')) for n, _ in arms for s in ('answer', 'think')} for A, B in cells}
+        PO = {k: cut(v) for k, v in M['pole'].items()}
+    else:
+        if not a.run2x2 or not arms: ap.error('--run2x2 and --arm, or --means')
+        with Pool(a.procs) as pool:
+            pl = pool.apply_async(pole, ((a.run2x2, layers),))
+            PER = dict(pool.map(persona, [(a.run2x2, layers, p) for p in P])); CEL = dict(pool.map(cell, [(arms, layers, c) for c in cells])); PO = pl.get()
+        if a.write_means:
+            torch.save(dict(layers=layers, arms=[n for n, _ in arms], personas=PER, pole=PO,
+                            cells={f'{A}__{B}': {f'{n}|{s}': v for (n, s), v in CEL[(A, B)].items()} for A, B in cells}), a.write_means)
     belief = {}
     for r in csv.DictReader(open(a.belief)):
         belief[(r['A'], r['B'], r['span'], r['set'])] = (float(r['w_A']), float(r['w_B']), float(r['w_assistant']))

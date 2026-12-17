@@ -92,7 +92,8 @@ def em(qv, T, iters=3000, tol=1e-10):
 
 
 def arm_profile(d, A, B):
-    hits = [f for f in Path(d, 'profiles').glob('*.rollouts.npz') if f.name.split('__', 1)[-1] == f'{A}__{B}.rollouts.npz']
+    """the pair's per-rollout profile file; d = one folder or several, comma-separated (each with profiles/)"""
+    hits = [f for dd in d.split(',') for f in Path(dd, 'profiles').glob('*.rollouts.npz') if f.name.split('__', 1)[-1] == f'{A}__{B}.rollouts.npz']
     assert len(hits) == 1, (d, A, B, hits); return str(hits[0])
 
 
@@ -123,7 +124,7 @@ def pair_unit(args):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--profiles', required=True); ap.add_argument('--cells', required=True)
-    ap.add_argument('--arm', action='append', required=True, help='NAME=DIR (DIR/profiles/<kind>__<A>__<B>.rollouts.npz)')
+    ap.add_argument('--arm', action='append', required=True, help='NAME=DIR[,DIR...] (DIR/profiles/<kind>__<A>__<B>.rollouts.npz; each pair in exactly one DIR)')
     ap.add_argument('--out', required=True); ap.add_argument('--procs', type=int, default=16)
     ap.add_argument('--only', default='', help='comma list of A__B (default: every pair of --cells)')
     a = ap.parse_args()

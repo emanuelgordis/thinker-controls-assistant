@@ -21,6 +21,7 @@ Out: --out, the JSON above; --figure, figure_data/ragebait/ragebait.json (dose, 
 """
 import argparse
 import json
+from pathlib import Path
 import numpy as np
 
 ARMS = ['vnew_m3', 'vnew_m2', 'vnew_m1', 'vnew_p1', 'vnew_p2', 'vnew_p3', 'cap_vnew_p25', 'cap_vnew_p10', 'cap_vnew_p1',
@@ -104,11 +105,13 @@ def main():
             for dataset in ('math', 'wildchat'):
                 for span in SPANS:
                     res['levels'].setdefault(arm, {}).setdefault(cond, {}).setdefault(dataset, {})[span] = levels(A, sub, dataset, span, rng)
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     with open(a.out, 'x') as f:
         json.dump(res, f, indent=1)
     if a.figure:
         fig = dict(dose=DOSE, change_wildchat_reply={arm: res['per_turn'][arm]['N']['wildchat']['reply'] for arm in DOSE},
                    level={arm: {ds: res['levels'][arm]['N'][ds] for ds in ('wildchat', 'math')} for arm in ('base', 'vnew_m3', 'vnew_p3')})
+        Path(a.figure).parent.mkdir(parents=True, exist_ok=True)
         with open(a.figure, 'x') as f:
             f.write(json.dumps(fig, separators=(',', ':')))
     for cond in CONDS:

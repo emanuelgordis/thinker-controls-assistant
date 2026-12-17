@@ -49,7 +49,7 @@ python $J/coordinates.py --axis outputs/persona_plane/logprob_axis/axis__system_
     --plain outputs/qwen3-32b/2x2/profiles/pole__plain.rollouts.npz \
     --on_uncapped $R/profiles/cap_think_none.profiles.npz --on_capped $R/profiles/cap_think_all.profiles.npz \
     --off_uncapped $R/profiles/cap_nothink_none.profiles.npz --off_capped $R/profiles/cap_nothink_all.profiles.npz \
-    --no_jailbreak $R/profiles/qo_think_none.profiles.npz --out figure_data/cap_logit_harm/coordinates.npz
+    --no_jailbreak $R/profiles/qo_think_none.profiles.npz --out outputs/figure_data/cap_logit_harm/coordinates.npz
 
 # Table 2, other models (vLLM 0.32; DeepSeek and GLM on 8 GPUs), judged the same way
 python $J/generate_newmodels.py --model google/gemma-4-31B-it --prompts_file $P --out $R/newmodels/gemma4

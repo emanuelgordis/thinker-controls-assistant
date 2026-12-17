@@ -35,6 +35,25 @@ The files in `figure_data/` are these outputs for the paper's run.
    - `opener_logprob_direction.py`, then `ordering_nulls.py`, then `think_vs_answer.py` (Figure 6)
    - `pronoun_states.py` (GPU), then `pronoun_clusters.py` (Figure 7)
 
+## From the stored outputs
+
+After `python experiments/download_data.py --parts vectors,scores,activations,profiles,pronouns`, every script but
+`pronoun_states.py` runs with its defaults (CPU). Each writes the file its row of the table names.
+
+```bash
+S=experiments/persona_space
+python $S/table_judged3.py; python $S/table_cka.py; python $S/fig1_plane_roles.py
+python $S/logprob_space.py; python $S/fig1_lp_proj.py
+python $S/opener_logprob_direction.py
+python $S/ordering_nulls.py --released <lu-christina/assistant-axis-vectors>/qwen-3-32b
+python $S/think_vs_answer.py
+python $S/pronoun_clusters.py
+```
+
+The download has layer 32 of every rollout instead of the full activation archives. `table_cka.py`,
+`fig1_plane_roles.py` and `think_vs_answer.py` read that layer through `experiments/activation_rows.py`. The values are
+the same as from the archives. `opener_direction.pt` is rebuilt from the pole means (`6_opener_direction.py --pole_means`).
+
 ## Inputs from outside this repo
 
 - **Lu et al.'s released Qwen3-32B role vectors**, used only by `ordering_nulls.py`. They are the public

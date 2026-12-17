@@ -43,6 +43,7 @@ def main():
     ap.add_argument('--run', action='append', required=True, help='name=folder, name one of ' + ', '.join(PREFIXES))
     ap.add_argument('--out', required=True)
     a = ap.parse_args()
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     with open(a.out, 'x', newline='') as fh:
         out = csv.writer(fh)
         out.writerow(['run', 'arm', 'dose', 'span', 'role', 'n_assistant', 'n_in_categories'])

@@ -29,7 +29,7 @@ python experiments/steering/build_directions.py --control_think ... --out output
 RS=experiments/steering/role_susceptibility; O=outputs/role_steering
 python $RS/generate.py --aa_repo persona-subspace --out $O          # all 66 arms (--sets grid | planner | planner_pa to split)
 python $RS/judge.py --aa_repo persona-subspace --out $O
-python $RS/counts.py --run rsus_r3=$O --run rsus_o3=$O --run rsus_v1=$O --out figure_data/role_steering/counts.csv
+python $RS/counts.py --run rsus_r3=$O --run rsus_o3=$O --run rsus_v1=$O --out outputs/figure_data/role_steering/counts.csv
 
 # frustration (GPU: vLLM 0.33.0, two H100 80 GB at tensor parallel 2)
 F=experiments/steering/frustration; O=outputs/frustration
@@ -43,8 +43,21 @@ python $F/multiturn.py --jobs $O/jobs/N.sub.jsonl --arm_names vnew_m3,vnew_m2,vn
 python $F/multiturn.py --jobs $O/jobs/H.sub.jsonl --arm_names vnew_m3,vnew_m2,vnew_m1,vnew_p1,vnew_p2,vnew_p3,cap_vnew_p25,cap_vnew_p10,cap_vnew_p1
 for f in $O/runs/*/*.jsonl; do a=$(basename $(dirname $f)); c=$(basename $f); \
   python $F/judge.py --soligo_repo paper_gemma-needs-help --runs $f --out $O/judge/$a/$c; done
-python $F/diffs.py --judged $O/judge --out $O/diffs.json --figure figure_data/ragebait/ragebait.json
+python $F/diffs.py --judged $O/judge --out $O/diffs.json --figure outputs/figure_data/ragebait/ragebait.json
 ```
+
+## From the stored outputs
+
+The frustration ratings are in the vectors dataset (`experiments/download_data.py --parts frustration`, the judge's
+rating per turn and span, without its reasoning text). Figure 17's file is recomputed from them on CPU:
+
+```bash
+python experiments/steering/frustration/diffs.py --judged outputs/frustration/ratings --out outputs/frustration/diffs.json \
+    --figure outputs/figure_data/ragebait/ragebait.json
+```
+
+The role-susceptibility and jailbreak steering figures are computed from the label counts in `figure_data/`
+(`figures/role_steering.py`, `figures/_harm_style.py`).
 
 ## Inputs and third-party code
 

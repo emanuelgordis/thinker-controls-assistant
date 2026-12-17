@@ -13,12 +13,12 @@ persona ranks first / in the first five.
 Whole-word tokens: the decoded token is not markdown, whitespace or punctuation (word_categories), has a letter, and is
 a run of ASCII letters that starts with a space or a capital letter, minus contraction stems (isn, doesn, ...).
 Inputs: --profiles (pipeline/7_profiles.py per-rollout files with scores), --run (2x2 run folder: <cell>/activations/
-<span>/<role>.pt and <cell>/scores/<span>/<role>.json), --opener (vectors/qwen3-32b/directions_L32.pt, key
+<span>/<role>.pt or the layer-32 files of experiments/activation_rows.py, and <cell>/scores/<span>/<role>.json), --opener (vectors/qwen3-32b/directions_L32.pt, key
 vectors.opener), the Qwen3-32B tokenizer.
 Output: <out>/blind_id.json {cell/span: {logits: {top1, top5, n_blocks, n_personas}, activations: {...}}}.
 Run (CPU; transformers, torch; reads every role's activations): python experiments/persona_plane/blind_id.py --run DIR"""
 import os, sys, re, json, argparse
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np
 from concurrent.futures import ProcessPoolExecutor
 import logit_coords as C
@@ -44,13 +44,15 @@ def word_tokens(toks):
 
 def act_one(a):
     import torch
-    run, cell, span, r = a; torch.set_num_threads(1); p = f'{run}/{cell}/activations/{span}/{r}.pt'
-    if not os.path.exists(p): return r, None, None
-    d = torch.load(p, map_location='cpu', mmap=True, weights_only=True); sc = json.load(open(f'{run}/{cell}/scores/{span}/{r}.json')); A, Bb = [], []
+    from activation_rows import rows
+    run, cell, span, r = a; torch.set_num_threads(1)
+    d = rows(run, cell, span, r, L)   # the full archive, or the layer file of the Hugging Face dataset
+    if d is None: return r, None, None
+    sc = json.load(open(f'{run}/{cell}/scores/{span}/{r}.json')); A, Bb = [], []
     for k, v in d.items():
         s = sc.get(k)
         if s is None or not RULE(cell, span, s): continue
-        (A if int(k.split('_q')[1]) % 2 == 0 else Bb).append(v[L].float().numpy())
+        (A if int(k.split('_q')[1]) % 2 == 0 else Bb).append(v.float().numpy())
     return r, (np.mean(A, 0).astype(np.float32) if len(A) >= 25 else None), (np.stack(Bb).astype(np.float32) if len(Bb) >= 25 else None)
 
 def ident(refs, tests):

@@ -85,15 +85,15 @@ done
 
 # 3. judge readout (ab_mixtures, ab_systhink)
 python $M/judge_readout.py --cells $C --arm conflict=$O/conflict/scores --arm swap_po=$O/swap_po/scores \
-    --run2x2 $R --cross_scores $O/selection/cross_scores.jsonl --out figure_data/ab_mixtures
-python $M/judge_readout.py --cells $C --arm swap_st=$O/swap_st/scores \
-    --run2x2 $R --cross_scores $O/selection/cross_scores.jsonl --out figure_data/ab_systhink
+    --run2x2 $R --cross_scores $O/selection/cross_scores.jsonl --out outputs/figure_data/ab_mixtures
+python $M/judge_readout.py --cells $C --arm swap_po=$O/swap_po/scores --arm swap_st=$O/swap_st/scores \
+    --run2x2 $R --cross_scores $O/selection/cross_scores.jsonl --out outputs/figure_data/ab_systhink
 
 # 4. belief and state (Figure 13, ab_belief_prefill)
 python $M/belief.py --profiles $R/profiles --cells $C --arm mixed=$O/conflict --arm swap=$O/swap_po --arm swap_st=$O/swap_st --out $O/belief
 python $M/state.py --run2x2 $R --cells $C --arm mixed=$O/conflict --arm swap=$O/swap_po --arm swap_st=$O/swap_st \
     --belief $O/belief/belief.csv --out $O/belief
-python $M/belief_export.py --belief $O/belief/belief.csv --state $O/belief/state.json --out figure_data
+python $M/belief_export.py --belief $O/belief/belief.csv --state $O/belief/state.json --out outputs/figure_data
 
 # 5. additivity: think-swap arm A (every role; also used in 6 and Figure 12) and arm B (each A persona), profiled per prompt index
 ROLES=$(python -c "import json; print(','.join(sorted(json.load(open('data/roles/role_list.json')))))")
@@ -107,7 +107,7 @@ python $M/swap_answers.py --generate --source prefill_only --cells $BCELLS --by_
 for k in 0 1 2 3 4; do python pipeline/7_profiles.py --cell $O/think_swap/A$k; python pipeline/7_profiles.py --cell $O/think_swap/B$k; done
 python $M/additivity.py --profiles $R/profiles --arm_a $O/think_swap/profiles --arm_b $O/think_swap/profiles \
     --swap_st $O/swap_st/profiles --cells $C --out $O/additivity
-cp $O/additivity/pairs.csv figure_data/additivity_prior/
+mkdir -p outputs/figure_data/additivity_prior; cp $O/additivity/pairs.csv outputs/figure_data/additivity_prior/
 python $M/additivity_checks.py --profiles $R/profiles --arm_a $O/think_swap/profiles --arm_b $O/think_swap/profiles \
     --swap_st $O/swap_st/profiles --cells $C --out $O/additivity \
     --text --run2x2 $R --think_swap $O/think_swap --swap_st_responses $O/swap_st/responses
@@ -122,8 +122,44 @@ $BM --states $S/end_of_think/SYS --pos 0 --tag _sys_tend_vs_answer
 $BM --states $S/end_of_think/SYS --pos 1 --tag _sys_apre_vs_answer
 $BM --states $S/end_of_think/ARMA --pos 1 --param armA --tag _arma_apre_vs_armAanswer_all --profiles $O/think_swap/profiles
 $BM --states $S/end_of_think/ARMA --pos 1 --tag _arma_apre_vs_sysanswer
-python $M/belief_map_export.py --maps $O/belief_map --states $S --out figure_data
+python $M/belief_map_export.py --maps $O/belief_map --states $S --out outputs/figure_data
 ```
+
+## From the stored outputs
+
+`python experiments/download_data.py --parts scores,profiles,mixtures,mixture_profiles` downloads everything below
+needs: the selection, every arm's judge scores, profiles and layer-47 means, and the belief-map states. The commands run on
+CPU. The paper's 90 pairs are in two folders: 88 in `lowfloor/`, and two (anarchist / veteran, both orders) in `v5/`,
+the earlier 10-persona run whose cells they reuse. An arm given two folders reads each pair from the one that holds it.
+Figure data goes to `outputs/figure_data/<key>/`; `figure_data/<key>/` holds the paper's copies to compare with.
+
+```bash
+M=experiments/mixtures; R=outputs/qwen3-32b/2x2; O=outputs/mixtures; C=$O/selection/free_cells_cap9.json
+X=$O/selection/cross_scores.jsonl
+python $M/judge_readout.py --cells $C --arm conflict=$O/lowfloor/conflict/scores,$O/v5/conflict/scores \
+    --arm swap_po=$O/lowfloor/swap_po/scores,$O/v5/swap_po/scores --run2x2 $R --cross_scores $X --out outputs/figure_data/ab_mixtures
+python $M/judge_readout.py --cells $C --arm swap_po=$O/lowfloor/swap_po/scores,$O/v5/swap_po/scores \
+    --arm swap_st=$O/swap_st/scores --run2x2 $R --cross_scores $X --out outputs/figure_data/ab_systhink
+python $M/belief.py --profiles $R/profiles --cells $C --arm mixed=$O/lowfloor/conflict,$O/v5/conflict \
+    --arm swap=$O/lowfloor/swap_po,$O/v5/swap_po --arm swap_st=$O/swap_st --out $O/belief
+python $M/state.py --means $O/state_means_L47.pt --cells $C --belief $O/belief/belief.csv --out $O/belief
+python $M/belief_export.py --belief $O/belief/belief.csv --state $O/belief/state.json --out outputs/figure_data
+python $M/additivity.py --profiles $R/profiles --arm_a $O/think_swap/profiles --arm_b $O/think_swap/profiles \
+    --swap_st $O/swap_st/profiles --cells $C --out $O/additivity
+mkdir -p outputs/figure_data/additivity_prior; cp $O/additivity/pairs.csv outputs/figure_data/additivity_prior/
+BM="python $M/belief_map.py --profiles $R/profiles --pole $R/profiles/pole__sysdefault.npz --out $O/belief_map"; S=$O/belief_map/states
+$BM --states $S/prompt_side --span answer --tag _prompt_side
+$BM --states $S/prompt_side --span think --tag _prompt_side_vs_think
+$BM --states $S/end_of_think/SYS --pos 0 --tag _sys_tend_vs_answer
+$BM --states $S/end_of_think/SYS --pos 1 --tag _sys_apre_vs_answer
+$BM --states $S/end_of_think/ARMA --pos 1 --param armA --tag _arma_apre_vs_armAanswer_all --profiles $O/think_swap/profiles
+$BM --states $S/end_of_think/ARMA --pos 1 --tag _arma_apre_vs_sysanswer
+python $M/belief_map_export.py --maps $O/belief_map --states $S --out outputs/figure_data
+```
+
+`state.py --means` reads the layer-47 means that `state.py --write_means` saved from the activation archives. The state
+files of `belief_map.py` are stored without two arrays that no script here reads (`per_prompt` and
+`per_rollout_a_pre`). `additivity_checks.py` needs the rollout text, so it is not in this list.
 
 ## Inputs
 

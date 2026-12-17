@@ -13,6 +13,29 @@ the code for one part of the paper. Its README gives the run order, its inputs a
 | `mixtures/` | Section 4.3 (mixed belief states); the extra units of Figure 12; appendix sections on belief, persona mixtures and additivity |
 | `steering/` | Section 5.1 (role susceptibility) and 5.3 (frustration in Gemma 4); the Qwen3-32B steering directions; appendix "Reasoning register" |
 
+## Stored outputs
+
+`python experiments/download_data.py` downloads the paper's stored outputs from Hugging Face into `outputs/`, where the
+scripts look by default (about 67 GB; `--parts` picks a subset). Each folder's README has the commands under "From the
+stored outputs". Every one of them runs on CPU. `bash experiments/recompute.sh` runs them all, and
+`python experiments/compare_figure_data.py` compares what they wrote with the shipped `figure_data/`. Commands that make a
+figure's data write it to `outputs/figure_data/<key>/`, never into `figure_data/`, which keeps the paper's copies.
+
+| Part | Contents | Needed by |
+|---|---|---|
+| `vectors` | per-role vectors and pole means (1 GB); the activation axis of every cell and span and the opener direction, rebuilt from them | Figures 1, 6, 7, 9; Table 4 |
+| `scores` | judge scores of the 2x2 | Figures A.3, A.5; Tables 3, 4, 5 |
+| `activations` | the layer-32 activation of every 2x2 rollout (20 GB) | Figures 1, 6; Tables 4, 5 |
+| `profiles` | next-token profiles of the 2x2 and its poles (18 GB) | Figures 1, 5, 6, 8-13, A.1, A.2, A.4, A.6; Table 5 |
+| `mixtures` | pair selection, judge scores, layer-47 means and belief-map states of the mixture cells (5 GB) | Figures 13, A.1-A.5 |
+| `mixture_profiles` | next-token profiles of the mixture and pasted-thinking cells (23 GB) | Figures 12, 13, A.2, A.4, A.6 |
+| `pronouns` | layer-32 states at "I" and "you" tokens | Figure 7 |
+| `frustration` | the frustration judge's ratings | Figure 17 |
+
+Figures 2-4, 14-16 and A.7 and Tables 1, 2, 6 and A.1 have no part here. Their counts, coordinates and examples are in
+`figure_data/` and the paper. The jailbreak and steering rollouts and labels behind them are not released (main README).
+Table A.2 needs the register run's rollouts, which are not released either.
+
 ## Figures
 
 | Figure | Key | Code |

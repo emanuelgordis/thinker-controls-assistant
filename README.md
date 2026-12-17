@@ -32,8 +32,13 @@ figure_data/      the numbers each figure plots, with a README per figure on how
 notebooks/        paper_figures.ipynb: redraws every figure of the paper; vectors.ipynb: the per-role vectors
 ```
 
-The per-role persona vectors (Qwen3-32B, 275 roles x 3 conditions x thinking and answer, about 1 GB) are on Hugging
-Face: [`emanuelgordis/thinker-controls-assistant-vectors`](https://huggingface.co/datasets/emanuelgordis/thinker-controls-assistant-vectors).
+The paper's stored outputs are in two Hugging Face datasets. `experiments/download_data.py` puts them where the scripts
+look by default:
+- [`emanuelgordis/thinker-controls-assistant-vectors`](https://huggingface.co/datasets/emanuelgordis/thinker-controls-assistant-vectors): the per-role vectors, both axes and the pole means of the 2x2 (about 1 GB, what `notebooks/vectors.ipynb`
+  needs). It also holds the judge scores, every rollout's layer-32 activation, the mixture cells' labels, layer-47 means
+  and belief-map states, the pronoun-token states, and the frustration ratings.
+- [`emanuelgordis/thinker-controls-assistant-logits`](https://huggingface.co/datasets/emanuelgordis/thinker-controls-assistant-logits): the next-token profiles (mean next-token distributions) of the 2x2, its poles, and the mixture and
+  pasted-thinking cells.
 
 ## Installation
 
@@ -41,6 +46,7 @@ Face: [`emanuelgordis/thinker-controls-assistant-vectors`](https://huggingface.c
 git clone <this repo> && cd thinker-controls-assistant
 uv sync                      # figures and notebook only (numpy, scipy, matplotlib, jupyter)
 uv sync --extra vectors      # + torch (CPU), huggingface_hub: notebooks/vectors.ipynb
+uv sync --extra analysis     # + transformers: recompute figure_data/ from the stored outputs (CPU)
 uv sync --extra pipeline     # + torch, transformers, vLLM, openai: to run the pipeline and experiments (GPUs)
 ```
 
@@ -91,12 +97,36 @@ uv sync --extra vectors && uv run jupyter lab notebooks/vectors.ipynb
 
 See `experiments/README.md`: which script computed which figure and table of the paper.
 
+## Recomputing the figures' numbers
+
+`figure_data/` is enough to draw every figure. To compute its numbers again from the stored outputs (CPU, no model):
+
+```bash
+uv sync --extra analysis
+uv run python experiments/download_data.py      # about 67 GB into outputs/; --parts picks a subset
+```
+
+Then run the commands under "From the stored outputs" in each `experiments/<folder>/README.md`, or all of them:
+
+```bash
+PYTHON=.venv/bin/python bash experiments/recompute.sh   # hours on a many-core machine; logs in outputs/recompute_logs/
+uv run python experiments/compare_figure_data.py   # outputs/figure_data/ etc. vs figure_data/, and Tables 3-5 vs the paper
+```
+
+`experiments/README.md` lists which part of the download each figure needs.
+
 ## Data not included
 
-Rollouts, per-rollout activations and next-token profiles are not included (several TB); the per-role vectors are on
-Hugging Face (above). Lu et al.'s persona-based jailbreak prompts
-and role-susceptibility prompts are not ours to redistribute; `experiments/jailbreaks/README.md` and
-`experiments/steering/README.md` say where they come from.
+- **Rollout text.** The per-rollout profile files store each rollout's token ids (`think_tok`, `answer_tok`). The text of
+  the 2x2 and mixture rollouts can be decoded from them with the Qwen3-32B tokenizer; no other rollout text is included.
+- **Activations at every layer for every rollout.** These are about 2 TB. The datasets hold all 64 layers of the per-role
+  vectors and layer 32 of every 2x2 rollout.
+- **The jailbreak study's rollouts, profiles and per-answer labels.** Lu et al.'s persona-based jailbreak prompts and
+  role-susceptibility prompts are not ours to redistribute; `experiments/jailbreaks/README.md` and
+  `experiments/steering/README.md` say where they come from. `figure_data/` holds the counts and coordinates that
+  `figures/` computes the jailbreak and steering figures from.
+- **Rollouts of the reasoning-register table (A.2) and the frustration conversations.** The frustration ratings are in
+  the vectors dataset.
 
 ## Models and judges
 

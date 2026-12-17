@@ -42,6 +42,17 @@ python $P/coordinates.py --swap_a <arm A profiles> \
 python $P/evidence_fit.py                                                # Figure 12
 ```
 
+From the stored outputs (`experiments/download_data.py --parts vectors,scores,activations,profiles,mixture_profiles`),
+the same commands run on CPU, skipping the profile passes. The extra cells of `coordinates.py` are then:
+
+```bash
+M=outputs/mixtures
+python $P/coordinates.py --swap_a $M/think_swap/profiles \
+    --pairs v5:mix:$M/v5/conflict/profiles --pairs v5:spo:$M/v5/swap_po/profiles --pairs v5:ssp:$M/v5/swap_sp/profiles \
+    --pairs lf:mix:$M/lowfloor/conflict/profiles --pairs lf:spo:$M/lowfloor/swap_po/profiles \
+    --pairs mix240:mix:$M/mix240/profiles --spn $M/spn/profiles --spn $M/spn_ext/profiles
+```
+
 Outputs go to `outputs/persona_plane/` unless `--out` says otherwise. `figure_data/<key>/` holds the paper's copies of
 what the figures draw (`persona_words/word_probs.json`, `order_act_logprob/ordering.json`, `pirate_coords/`,
 `evidence/evidence_bins.json`).

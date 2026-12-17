@@ -48,6 +48,8 @@ Usage (from pipeline/; the archives are 2_activations.py think outputs):
         --terra_think   ../outputs/qwen3-32b/2x2/prefill_only/activations/think/default_prefilled.pt \\
         --natural_think ../outputs/qwen3-32b/2x2/prefill_only_natural/activations/think/default_prefilled.pt \\
         --out ../outputs/qwen3-32b/2x2/opener_direction.pt          # every layer; --layer 32 for one
+    # or from the three means in the Hugging Face dataset (experiments/download_data.py runs this):
+    python 6_opener_direction.py --pole_means pole_means.pt --out ../outputs/qwen3-32b/2x2/opener_direction.pt
 
     # Removing it (Python, from pipeline/):
     import importlib, torch
@@ -96,8 +98,13 @@ def opener_direction(control: np.ndarray, terra: np.ndarray, natural: np.ndarray
 
 
 def load_opener_direction(path, layer: int) -> torch.Tensor:
-    """The saved opener direction at one model layer, float32 [hidden]."""
+    """The saved opener direction at one model layer, float32 [hidden]: from this script's output, or from a one-layer
+    directions file such as vectors/qwen3-32b/directions_L32.pt (key vectors.opener)."""
     d = torch.load(path, map_location="cpu", weights_only=True)
+    if "vectors" in d:
+        if d["layer"] != layer:
+            raise KeyError(f"{path} holds layer {d['layer']}, not {layer}")
+        return d["vectors"]["opener"].float().reshape(-1)
     layers = list(d["layers"])
     if layer not in layers:
         raise KeyError(f"layer {layer} not in {path} (has {layers[0]}..{layers[-1]})")
@@ -137,13 +144,17 @@ def paired_difference(think: torch.Tensor, answer: torch.Tensor,
 def main(argv: Optional[List[str]] = None):
     ap = argparse.ArgumentParser(description="Measure the opener direction at each layer",
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--control_think", required=True,
+    ap.add_argument("--control_think",
                     help="think archive of the unprefilled default (prefill_only/activations/think/default.pt)")
-    ap.add_argument("--terra_think", required=True,
+    ap.add_argument("--terra_think",
                     help="think archive of default_prefilled with the matched neutral openers (data/roles/openers)")
-    ap.add_argument("--natural_think", required=True,
+    ap.add_argument("--natural_think",
                     help="think archive of default_prefilled with the natural-register openers "
                          "(data/roles/openers_pole_natural)")
+    ap.add_argument("--pole_means",
+                    help="instead of the three archives: their float32 means at every layer, as in the Hugging Face "
+                         "dataset's qwen3-32b/pole_means.pt (keys terra/prefill_only/think/default, "
+                         "terra/prefill_only/think/default_prefilled, natural/prefill_only/think/default_prefilled)")
     ap.add_argument("--layer", default="all", help='"all" (default) or one layer index')
     ap.add_argument("--out", required=True, help="output .pt file")
     args = ap.parse_args(argv)
@@ -151,14 +162,26 @@ def main(argv: Optional[List[str]] = None):
     out = Path(args.out)
     if out.exists():
         raise FileExistsError(f"{out} exists; pick a new path")
-    archives = {name: load_think_archive(Path(p)) for name, p in
-                (("control", args.control_think), ("terra", args.terra_think), ("natural", args.natural_think))}
-    n_layers = next(iter(archives["control"].values())).shape[0]
+    if args.pole_means:
+        pm = torch.load(args.pole_means, map_location="cpu", weights_only=True)
+        full = {"control": pm["terra/prefill_only/think/default"], "terra": pm["terra/prefill_only/think/default_prefilled"],
+                "natural": pm["natural/prefill_only/think/default_prefilled"]}
+        mean_of = lambda name, layer: full[name][layer].float().double().numpy()
+        n_layers, n_rollouts, inputs = full["control"].shape[0], None, {"pole_means": args.pole_means}
+    elif args.control_think and args.terra_think and args.natural_think:
+        archives = {name: load_think_archive(Path(p)) for name, p in
+                    (("control", args.control_think), ("terra", args.terra_think), ("natural", args.natural_think))}
+        mean_of = lambda name, layer: mean_at_layer(archives[name], layer)
+        n_layers = next(iter(archives["control"].values())).shape[0]
+        n_rollouts = {name: len(a) for name, a in archives.items()}
+        inputs = {"control_think": args.control_think, "terra_think": args.terra_think, "natural_think": args.natural_think}
+    else:
+        ap.error("give --control_think, --terra_think and --natural_think, or --pole_means")
     layers = list(range(n_layers)) if args.layer == "all" else [int(args.layer)]
 
     rows, svals, norms, cosines = [], [], [], []
     for layer in layers:
-        means = {name: mean_at_layer(a, layer) for name, a in archives.items()}
+        means = {name: mean_of(name, layer) for name in ("control", "terra", "natural")}
         v, s, moves = opener_direction(means["control"], means["terra"], means["natural"])
         rows.append(torch.tensor(v, dtype=torch.float32))
         svals.append([float(x) for x in s])
@@ -173,9 +196,8 @@ def main(argv: Optional[List[str]] = None):
         "singular_values": svals,
         "move_norms": norms,            # [||terra - control||, ||natural - control||]
         "move_cosine": cosines,         # cosine(terra - control, natural - control)
-        "n_rollouts": {name: len(a) for name, a in archives.items()},
-        "inputs": {"control_think": args.control_think, "terra_think": args.terra_think,
-                   "natural_think": args.natural_think},
+        "n_rollouts": n_rollouts,
+        "inputs": inputs,
         "construction": "unit first right singular vector of [terra - control, natural - control] "
                         "(mean default think-span activations), positive toward the prefilled thinking",
     }, out)

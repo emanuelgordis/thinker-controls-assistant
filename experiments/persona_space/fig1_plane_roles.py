@@ -11,7 +11,8 @@ Activations at layer 32 (role vectors of pipeline/4_vectors.py: mean over rollou
   thinker personas each role's thinking and answer after its opener (prefill_only cell)
   examples         the demon's two example rollouts of the figure (system pos_p2_q5, prefill_only pos_p0_q5), per rollout
 
-Inputs:  --run (2x2 outputs: vectors, and the demon's activation archives), --directions
+Inputs:  --run (2x2 outputs: vectors, and the demon's activation archives or the layer-32 files of
+         experiments/activation_rows.py), --directions
 Output:  --out JSON = figure_data/overview/fig1_plane_roles.json; figures/overview_svg.py draws it with fig1_lp_proj.json.
 Run (CPU, from the repo root; torch):  python experiments/persona_space/fig1_plane_roles.py
 """
@@ -28,6 +29,7 @@ EXAMPLES = (('system', 'pos_p2_q5'), ('prefill_only', 'pos_p0_q5'))
 
 def build(run, directions, roles):
     import torch
+    from experiments.activation_rows import rows
     D = torch.load(directions, map_location='cpu', weights_only=False)['vectors']
     cot, vnew = D['thinker_axis'].double().reshape(-1), D['planner_axis'].double().reshape(-1)
     vec = lambda c, s, r: torch.load(Path(run) / c / 'vectors' / s / f'{r}.pt', map_location='cpu', weights_only=False)['vector'].double()[L]
@@ -50,8 +52,8 @@ def build(run, directions, roles):
         out[kind] = d
     ex = {}
     for c, k in EXAMPLES:
-        t = torch.load(Path(run) / c / 'activations/think/demon.pt', map_location='cpu', weights_only=False)[k][L].double()
-        a = torch.load(Path(run) / c / 'activations/answer/demon.pt', map_location='cpu', weights_only=False)[k][L].double()
+        t = rows(run, c, 'think', 'demon', L)[k].double()   # the full archive, or the layer file of the Hugging Face dataset
+        a = rows(run, c, 'answer', 'demon', L)[k].double()
         ex[f'{c}/{k}'] = place(t, a)
     out['examples'] = ex
     return out

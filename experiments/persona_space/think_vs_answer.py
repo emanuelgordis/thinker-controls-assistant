@@ -25,7 +25,8 @@ Log-probability (row 1):
 Both rows also give each PC's share of the bank's variance. The greying threshold (role_order_null_95) comes from
 ordering_nulls.py.
 
-Inputs:  --run (2x2 outputs: role vectors, system/axis_answer.pt, the default_prefilled think archive), --opener
+Inputs:  --run (2x2 outputs: role vectors, system/axis_answer.pt, the default_prefilled think archive or its layer file, see
+         experiments/activation_rows.py), --opener
          (6_opener_direction.py), --profiles (7_profiles.py), --g (opener_logprob_direction.py), --nulls (ordering_nulls.py)
 Output:  --out JSON in the layout of figure_data/order_think_answer/strip_values.json (figures/order_think_answer.py).
 Run (CPU, from the repo root; torch to read the .pt files):  python experiments/persona_space/think_vs_answer.py
@@ -115,7 +116,11 @@ def main():
     sys.path.insert(0, str(REPO / 'pipeline')); od = importlib.import_module('6_opener_direction')
     roles = role_list(a.roles)
     v = od.load_opener_direction(a.opener, L).double().numpy(); v /= np.linalg.norm(v)
-    pole = od.mean_at_layer(od.load_think_archive(Path(a.terra_think)), L)
+    if Path(a.terra_think).exists():
+        pole = od.mean_at_layer(od.load_think_archive(Path(a.terra_think)), L)
+    else:   # the layer file of the Hugging Face dataset (experiments/activation_rows.py): the same rows, the same float32 mean
+        from experiments.activation_rows import rows
+        pole = torch.stack(list(rows(a.run, 'prefill_only', 'think', 'default_prefilled', L).values())).float().mean(0).double().numpy()
     axis_answer = torch.load(Path(a.run) / 'system/axis_answer.pt', map_location='cpu', weights_only=False)[L].float().numpy().astype(np.float64)
     act = activation_row(role_vectors(a.run, 'prefill_only', 'think', roles), role_vectors(a.run, 'system', 'answer', roles), v, pole, axis_answer)
     print('activations: direction |cos|', np.round(act['direction_abs_cosine'], 2).tolist(), 'axes', round(act['axis_cosine'], 3), flush=True)

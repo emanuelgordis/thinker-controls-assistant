@@ -30,6 +30,7 @@ the median thinking and answer coordinates of that arm are printed: the star of 
       --no_jailbreak p/qo_think_none.profiles.npz --out figure_data/cap_logit_harm/coordinates.npz
 """
 import argparse
+from pathlib import Path
 import numpy as np
 
 
@@ -64,6 +65,7 @@ def main():
             'answer_off_uncapped': (a.off_uncapped, 'answer'), 'answer_off_capped': (a.off_capped, 'answer')}
     R = {k: read(f, sp, axis, centre) for k, (f, sp) in cols.items()}
     ids = sorted(set.intersection(*[set(r) for r in R.values()]))
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     np.savez(a.out, id=np.array(ids, np.int64), **{k: np.array([R[k][i] for i in ids]) for k in cols})
     print(f'median plain answer score {centre:.6f}; {len(ids)} rollouts -> {a.out}')
     if a.no_jailbreak:
