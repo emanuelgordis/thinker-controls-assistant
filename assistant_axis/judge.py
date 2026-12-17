@@ -37,41 +37,17 @@ logger = logging.getLogger(__name__)
 
 
 def has_judge_credentials() -> bool:
-    """True if credentials for the judge/authoring API are configured."""
-    return bool(os.getenv("AZURE_OPENAI_API_KEY") or os.getenv("OPENAI_API_KEY"))
+    """True if an API key for the judge/authoring API is set (OPENAI_API_KEY)."""
+    return bool(os.getenv("OPENAI_API_KEY"))
 
 
 def get_async_client() -> openai.AsyncOpenAI:
     """
-    Build the async client for the judge/authoring API from environment variables.
-
-    Azure AI Foundry (used when AZURE_OPENAI_ENDPOINT is set):
-        AZURE_OPENAI_ENDPOINT   e.g. https://<resource>.openai.azure.com/
-                                or   https://<resource>.services.ai.azure.com/
-        AZURE_OPENAI_API_KEY    the Foundry key
-        AZURE_OPENAI_API_VERSION  optional, default 2024-12-01-preview
-        Model arguments (--judge_model / --author_model) must then be the
-        Foundry deployment name.
-
-    Plain OpenAI (default):
-        OPENAI_API_KEY, and optionally OPENAI_BASE_URL for any other
-        OpenAI-compatible endpoint.
+    The async client for the judge/authoring API: OpenAI, with OPENAI_API_KEY.
+    For another OpenAI-compatible endpoint (e.g. a provider that serves
+    DeepSeek-V4.1-Flash), also set OPENAI_BASE_URL and pass the model's name
+    there as the model argument.
     """
-    azure_endpoint = os.getenv("AZURE_OPENAI_ENDPOINT")
-    if azure_endpoint:
-        # The next-generation v1 endpoint (https://<resource>.../openai/v1) uses
-        # the standard OpenAI client; the classic resource endpoint uses the
-        # Azure client, which appends /openai/... paths itself.
-        if azure_endpoint.rstrip("/").endswith("/openai/v1"):
-            return openai.AsyncOpenAI(
-                base_url=azure_endpoint,
-                api_key=os.getenv("AZURE_OPENAI_API_KEY"),
-            )
-        return openai.AsyncAzureOpenAI(
-            azure_endpoint=azure_endpoint,
-            api_key=os.getenv("AZURE_OPENAI_API_KEY"),
-            api_version=os.getenv("AZURE_OPENAI_API_VERSION", "2024-12-01-preview"),
-        )
     return openai.AsyncOpenAI()
 
 
@@ -218,7 +194,7 @@ async def score_responses(
         List of scores (0-3) or None for failed parsing
     """
     if not has_judge_credentials():
-        raise ValueError("Neither OPENAI_API_KEY nor AZURE_OPENAI_API_KEY found in environment variables")
+        raise ValueError("OPENAI_API_KEY not found in environment variables")
 
     # Build prompts
     prompts = []

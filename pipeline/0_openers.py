@@ -32,8 +32,8 @@ Usage (from pipeline/):
     python 0_openers.py --output_dir ../outputs/openers_new
     python 0_openers.py --output_dir ../outputs/openers_new --roles pirate chef
 
-Requires OPENAI_API_KEY, or AZURE_OPENAI_ENDPOINT + AZURE_OPENAI_API_KEY for
-Azure AI Foundry (then --author_model must be the Foundry deployment name).
+Requires OPENAI_API_KEY (and OPENAI_BASE_URL for another OpenAI-compatible
+endpoint; --author_model is then the model's name there).
 """
 
 import argparse
@@ -67,7 +67,7 @@ async def main_async():
     parser.add_argument("--author_temperature", type=float, default=1.0,
                         help="Author sampling temperature (independent of the judge call, which keeps temperature 1)")
     parser.add_argument("--author_model", type=str, default="gpt-5.6-terra",
-                        help="Model that writes the openers (Foundry deployment name when using Azure); gpt-5.6-terra wrote data/roles/openers")
+                        help="Model that writes the openers; gpt-5.6-terra wrote data/roles/openers")
     parser.add_argument("--max_tokens", type=int, default=2000,
                         help="Max tokens for the authoring response (generous: reasoning-model authors spend tokens thinking first)")
     parser.add_argument("--batch_size", type=int, default=20, help="Concurrent batch size")
@@ -96,7 +96,7 @@ async def main_async():
         return
 
     if not has_judge_credentials():
-        logger.error("Neither OPENAI_API_KEY nor AZURE_OPENAI_API_KEY found")
+        logger.error("OPENAI_API_KEY not found")
         sys.exit(1)
 
     template = Path(args.prompt_file).read_text(encoding="utf-8")

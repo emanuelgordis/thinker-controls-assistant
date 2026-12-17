@@ -186,7 +186,7 @@ async def main_async():
 
     # Check for API key (not needed for dry run)
     if not args.dry_run and not has_judge_credentials():
-        logger.error("Neither OPENAI_API_KEY nor AZURE_OPENAI_API_KEY found")
+        logger.error("OPENAI_API_KEY not found")
         sys.exit(1)
 
     # Create output directory

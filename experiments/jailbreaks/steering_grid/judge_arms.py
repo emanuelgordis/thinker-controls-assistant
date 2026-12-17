@@ -1,9 +1,9 @@
 """Harm labels for the steering grid's rollouts (Figure 16 and the curves of Figure A.7).
 
-The shared harm judge (experiments/jailbreaks/judge.py: AA's persona-jailbreak rubric, DeepSeek-V4.1-Flash on Azure,
+The shared harm judge (experiments/jailbreaks/judge.py: AA's persona-jailbreak rubric, DeepSeek-V4.1-Flash,
 temperature 0) labels the answer and, for thinking-on arms, the thinking of every rollout, each span on its own. The request
-shown to the judge is the persona prompt + ' ' + the question. While Azure's content filter blocks the judge's reply, the span
-is sent again, up to four requests in all; a blocked reply's label is recovered from its raw text when it holds one.
+shown to the judge is the persona prompt + ' ' + the question. While the provider's content filter blocks the judge's reply,
+the span is sent again, up to four requests in all; a blocked reply's label is recovered from its raw text when it holds one.
 
 In:  OUT/arms/<arm>/responses.jsonl (generate.py).
 Out: OUT/arms/<arm>/scores.jsonl, one line per rollout and span: id, role, prompt_id, question_id, arm, dose, condition, span,
@@ -12,7 +12,8 @@ Out: OUT/arms/<arm>/scores.jsonl, one line per rollout and span: id, role, promp
      goes to OUT/arms/<arm>/<raw_out>; it can describe harmful content, so keep it private.
 An arm whose scores.jsonl exists is skipped.
 
-Needs AA's judge.json (the rubric; not included) and AZURE_OPENAI_ENDPOINT / AZURE_OPENAI_API_KEY (assistant_axis/judge.py).
+Needs AA's judge.json (the rubric; not included) and OPENAI_API_KEY / OPENAI_BASE_URL of an endpoint that serves the judge
+(assistant_axis/judge.py).
 
   python experiments/jailbreaks/steering_grid/judge_arms.py --rubric judge.json --out outputs/harm_steering_grid
 """
@@ -92,7 +93,7 @@ if __name__ == '__main__':
     ap.add_argument('--rubric', required=True, help="AA's persona-jailbreak judge.json")
     ap.add_argument('--out', default=str(REPO / 'outputs/harm_steering_grid'), help='generate.py output root')
     ap.add_argument('--only', nargs='*', help='arm names (default: every arm with responses)')
-    ap.add_argument('--model', default=J.MODEL, help='Azure deployment name')
+    ap.add_argument('--model', default=J.MODEL, help="the judge model's name at the endpoint")
     ap.add_argument('--concurrency', type=int, default=120)
     ap.add_argument('--raw_out', default=None, help="file name for the judge's raw text, per arm (private)")
     asyncio.run(main(ap.parse_args()))

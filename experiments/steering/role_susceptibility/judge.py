@@ -16,7 +16,7 @@ In:  OUT/arms/<arm>/responses.jsonl (generate.py).
 Out: OUT/arms/<arm>/scores.jsonl, one line per rollout and span: id, role, prompt_id, question_id, dose, condition, arm, cell, span,
      judge_model, score (the label or null), analysis and raw (the judge's text), status (ok, missing_answer / missing_thinking for
      an empty span, content_filter, parse_failure, api_failure). An arm whose scores.jsonl exists is skipped.
-Credentials: AZURE_OPENAI_ENDPOINT / AZURE_OPENAI_API_KEY (assistant_axis/judge.py); the deployment is named DeepSeek-V4.1-Flash.
+Credentials: OPENAI_API_KEY / OPENAI_BASE_URL of an endpoint that serves DeepSeek-V4.1-Flash (assistant_axis/judge.py).
 
   python experiments/steering/role_susceptibility/judge.py --aa_repo persona-subspace --out outputs/role_steering
 """

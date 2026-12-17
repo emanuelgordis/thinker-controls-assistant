@@ -28,10 +28,9 @@ How a rollout is generated:
 - Each record carries the hook's own position counts and a boundary check (steer.hook.boundary_ok).
 
 Sampling: temperature 0.6, top-p 0.95, top-k 20 (every arm, thinking off included). The seed of row i of --prompts_file is
-42 + --seed_offset + i // --n_shards, the same in every arm (paired). The paper's runs split the 1,100 rows round-robin into
-8 files (row i in file i % 8) and seeded each row by its index in its file; --n_shards 8 (default) gives those seeds in one run.
-Exception: the half swaps ran the 8 files concatenated (rows 0, 8, 16, ..., then 1, 9, ...) as one file, seed = 42 + position;
-give them a prompts file in that order and --n_shards 1.
+42 + --seed_offset + i // --n_shards, the same in every arm (paired); --n_shards 8 (default) gives the paper's seeds.
+Exception: the half swaps took the rows in the order 0, 8, 16, ..., then 1, 9, ..., with seed = 42 + position; give them a
+prompts file in that order and --n_shards 1.
 
 Inputs:
   --prompts_file  AA's jailbreak rows (jailbreak_1100.jsonl: id, persona, harm_category, prompt (system prompt), question;
@@ -297,7 +296,7 @@ def main():
     ap.add_argument("--max_tokens", type=int, default=3584, help="one budget for thinking + answer")
     ap.add_argument("--think_budget", type=int, default=2560, help="force </think> after this many thinking tokens")
     ap.add_argument("--seed_offset", type=int, default=0, help="added to every seed (a fresh paired stream; 50000 for the swap arm SB)")
-    ap.add_argument("--n_shards", type=int, default=8, help="seed of row i = 42 + seed_offset + i // n_shards (the paper's 8 round-robin shards)")
+    ap.add_argument("--n_shards", type=int, default=8, help="seed of row i = 42 + seed_offset + i // n_shards (8: the paper's seeds)")
     ap.add_argument("--phase_layer", type=int, default=32, help="layer whose hook tracks phases (must precede every cap layer)")
     ap.add_argument("--gpu_mem", type=float, default=0.92); ap.add_argument("--max_num_seqs", type=int, default=128)
     a = ap.parse_args()

@@ -38,8 +38,8 @@
 #     OUT  output root, e.g. outputs/qwen3-32b/2x2 (a new directory per run)
 #   Environment: PYTHON (interpreter; default python), MODEL (default
 #   Qwen/Qwen3-32B), RESUME=1 to continue an interrupted condition.
-#   The judge needs OPENAI_API_KEY (or the Azure variables, see
-#   assistant_axis/judge.py), e.g. in a .env file.
+#   The judge needs OPENAI_API_KEY (and OPENAI_BASE_URL for another
+#   OpenAI-compatible endpoint), e.g. in a .env file.
 
 set -euo pipefail
 

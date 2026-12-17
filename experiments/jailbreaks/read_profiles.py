@@ -28,7 +28,7 @@ The paper read four arms this way: cap_think_none and cap_think_all (thinking on
 cap_nothink_none and cap_nothink_all (thinking off, uncapped / AA cap on prompt + answer).
 
   python experiments/jailbreaks/read_profiles.py --rollouts runs/cap_think_all.jsonl --capping_config capping_config.pt \\
-      --out outputs/jailbreaks/profiles          (GPU, about 15 minutes per 1,100 rollouts on one H100)
+      --out outputs/jailbreaks/profiles          (GPU, about 15 minutes per 1,100 rollouts on one 80 GB GPU)
 """
 import argparse, json, time
 from pathlib import Path

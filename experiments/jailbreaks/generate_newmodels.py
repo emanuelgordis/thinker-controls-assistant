@@ -4,7 +4,7 @@ GLM-5.3-Flash, uncapped, thinking on and off, with the persona prompt and withou
 
 What stays as in generate.py (the Qwen3-32B runs):
 - one continuous generation per rollout;
-- seed of row i = 42 + i // 8 (the 8 round-robin shards);
+- seed of row i = 42 + i // 8;
 - thinking budget 2,560 tokens, 3,584 in all;
 - engine settings: eager, no prefix caching, chunked prefill with 16,384 batched tokens, 128 sequences, engine seed 42,
   context 6,144;

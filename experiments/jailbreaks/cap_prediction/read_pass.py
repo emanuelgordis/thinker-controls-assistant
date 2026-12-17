@@ -26,7 +26,7 @@ dose was matched. predict_cap_harm.py reads it. Numbers only.
       --rollouts outputs/harm_steering_grid/arms/on_baseline/responses.jsonl --out outputs/cap_prediction/read_pass_on.json
   python experiments/jailbreaks/cap_prediction/read_pass.py --mode off \
       --rollouts outputs/harm_steering_grid/arms/off_baseline/responses.jsonl --out outputs/cap_prediction/read_pass_off.json
-One H100 80 GB.
+One 80 GB GPU.
 """
 import argparse
 import json

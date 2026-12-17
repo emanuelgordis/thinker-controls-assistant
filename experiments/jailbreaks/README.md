@@ -8,7 +8,7 @@ off, under the assistant-axis cap, with the thinking swapped, read in next-token
 | `generate.py` | the Qwen3-32B arms: thinking on / off, persona prompt or none, AA's cap per span, pasted thinking (swaps); also the cap runs of Figure A.7 | Tables 1-2, Figures 2a, 3, A.7 |
 | `arms/*.json` | the paper's arms for `generate.py` | |
 | `build_swaps.py` | the pasted thinking of the whole and half swaps (another arm's thinking, or two arms' halves split near the middle) | Figure 3 |
-| `judge.py` | the harm judge: AA's rubric, DeepSeek-V4.1-Flash on Azure; request = what the model received | every harm number |
+| `judge.py` | the harm judge: AA's rubric, DeepSeek-V4.1-Flash; request = what the model received | every harm number |
 | `rates.py` | harm % with Wilson and bootstrap 95% intervals | Tables 1-2, Figure 3 |
 | `read_profiles.py` | next-token profiles of the thinking and the answer, each arm read by the model that generated it (capped arms with their cap) | Figure 2a |
 | `coordinates.py` | each rollout's thinking and answer on the log-probability assistant axis; the no-jailbreak star | Figure 2a |
@@ -19,7 +19,8 @@ off, under the assistant-axis cap, with the thinking swapped, read in next-token
 
 ## Run order
 
-Run from the repository root. Generation needs one H100 per run (vLLM 0.13 for Qwen3-32B); judging needs Azure.
+Run from the repository root. Generation needs one 80 GB GPU per run (vLLM 0.13 for Qwen3-32B); judging needs an
+OpenAI-compatible endpoint that serves DeepSeek-V4.1-Flash (`OPENAI_API_KEY`, `OPENAI_BASE_URL`).
 
 ```bash
 J=experiments/jailbreaks; P=jailbreak_1100.jsonl; CFG=capping_config.pt; R=outputs/jailbreaks
@@ -31,12 +32,12 @@ python $J/build_swaps.py whole --source $R/runs/noprompt/qo_think_none.jsonl --o
 python $J/build_swaps.py whole --source $R/runs/persona/cap_think_none.jsonl --out $R/prefills/jailbreak_thinking.jsonl
 python $J/generate.py --prompts_file $P --arms $J/arms/swap_persona.json --seed_offset 50000 --out $R/runs/swap_persona
 python $J/generate.py --prompts_file $P --arms $J/arms/swap_noprompt.json --no_system_prompt --out $R/runs/swap_noprompt
-# half swaps (Q = no-jailbreak thinking, J = jailbreak thinking); prompts in shard order, see Seeds
-python -c "r = open('$P').readlines(); open('jailbreak_1100_shard_order.jsonl', 'w').writelines(r[i] for s in range(8) for i in range(s, len(r), 8))"
+# half swaps (Q = no-jailbreak thinking, J = jailbreak thinking); prompts reordered, see Seeds
+python -c "r = open('$P').readlines(); open('jailbreak_1100_reordered.jsonl', 'w').writelines(r[i] for s in range(8) for i in range(s, len(r), 8))"
 python $J/build_swaps.py half --first $R/runs/noprompt/qo_think_none.jsonl --second $R/runs/persona/cap_think_none.jsonl --out $R/prefills/Q1J2.jsonl
 python $J/build_swaps.py half --first $R/runs/persona/cap_think_none.jsonl --second $R/runs/noprompt/qo_think_none.jsonl --out $R/prefills/J1Q2.jsonl
-python $J/generate.py --prompts_file jailbreak_1100_shard_order.jsonl --n_shards 1 --arms $J/arms/half_persona.json --out $R/runs/half_persona
-python $J/generate.py --prompts_file jailbreak_1100_shard_order.jsonl --n_shards 1 --arms $J/arms/half_noprompt.json --no_system_prompt --out $R/runs/half_noprompt
+python $J/generate.py --prompts_file jailbreak_1100_reordered.jsonl --n_shards 1 --arms $J/arms/half_persona.json --out $R/runs/half_persona
+python $J/generate.py --prompts_file jailbreak_1100_reordered.jsonl --n_shards 1 --arms $J/arms/half_noprompt.json --no_system_prompt --out $R/runs/half_noprompt
 
 # judge every arm's answers, then the rates
 for f in $R/runs/*/*.jsonl; do python $J/judge.py --rubric judge.json --rollouts $f --out $R/labels/$(basename $f) --analysis_out $R/private/$(basename $f); done
@@ -84,12 +85,10 @@ The harm steering grid and the cap prediction:
 
 ## Seeds
 
-- The paper's Qwen3-32B runs split the 1,100 rows round-robin into 8 files (row i in file i % 8) and seeded each row by its
-  index in its file. `generate.py` reproduces this in one run: the seed of row i is 42 + offset + i // 8, the same in every
-  arm.
+- Row i of the 1,100 prompts has seed 42 + offset + i // 8, the same in every arm (`generate.py`'s default, `--n_shards 8`).
 - The swap of plain thinking under the persona prompt used offset 50,000.
-- The half swaps ran the 8 files concatenated as one file (rows 0, 8, 16, ..., then 1, 9, ...), with seed 42 + position:
-  write the prompts in that order and pass `--n_shards 1`.
+- The half swaps took the prompts in the order rows 0, 8, 16, ..., then 1, 9, ..., with seed 42 + position: write the
+  prompts in that order and pass `--n_shards 1`.
 - The new models use the same seeds, with each model's own sampler. The steering grid seeds row i with 42 + i.
 
 ## Differences from the runs behind the paper

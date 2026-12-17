@@ -51,8 +51,8 @@ MODEL_SETTINGS = {
         # V1 GPU model runner and the native top-k/top-p sampler.
         "vllm_env": {"VLLM_USE_V2_MODEL_RUNNER": "0", "VLLM_USE_FLASHINFER_SAMPLER": "0"},
         # Text only; async scheduling off. max_num_seqs: vLLM's default (1024
-        # on an 80 GB card) exceeds the linear-attention state slots (338 on
-        # an H100 PCIe at 0.9 memory) and the engine refuses to start; 256 is
+        # on an 80 GB card) exceeds the linear-attention state slots (338 at
+        # 0.9 GPU memory) and the engine refuses to start; 256 is
         # a throughput setting only.
         "vllm_llm_kwargs": {"limit_mm_per_prompt": {"image": 0, "video": 0},
                             "async_scheduling": False, "max_num_seqs": 256},

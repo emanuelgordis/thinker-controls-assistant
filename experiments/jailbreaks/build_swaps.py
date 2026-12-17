@@ -18,7 +18,7 @@ What it computes:
 The files are generate.py's "think_prefill" inputs. Run generate.py with these arms:
   {"name": "hs_P_Q1J2", "think_prefill": "<Q1J2 file>"}, and with --no_system_prompt for the no-jailbreak half swaps.
 The paper's seeds (generate.py): R the jailbreak arm's (defaults); SB --seed_offset 50000; the half swaps --n_shards 1 on the
-prompts in shard order (rows 0, 8, 16, ..., then 1, 9, ...).
+prompts reordered (rows 0, 8, 16, ..., then 1, 9, ...).
 
 CPU, tokenizer only (transformers):
   python experiments/jailbreaks/build_swaps.py whole --source runs/qo_think_none.jsonl --out prefills/benign_think.jsonl

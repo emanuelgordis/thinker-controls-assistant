@@ -19,7 +19,7 @@ Inputs:
   - --on_capped: cap_think_all;
   - --off_uncapped: cap_nothink_none;
   - --off_capped: cap_nothink_all.
-  Each may be several files (shards).
+  Each may be several files.
 - --no_jailbreak (optional): the no-jailbreak arm's profiles (qo_think_none: the questions with no system prompt).
 Output: --out npz in the layout of figure_data/cap_logit_harm/coordinates.npz (rows sorted by prompt id). With --no_jailbreak,
 the median thinking and answer coordinates of that arm are printed: the star of Figure 2a (figure_data rates.json).

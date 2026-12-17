@@ -17,7 +17,7 @@ Out: one row per (conv_id, turn, span): conv_id, turn, span (reply | think), rat
      judge_model, error (null | empty | unparseable | refused), text_sha (sha256 of the text judged), finish_reason, n_attempts.
      Appended to --out; keys already stored are skipped (--retry_unrated judges unparseable and refused ones again, appending; readers
      take the last rated row of a key). Calls that never returned (API errors) write nothing and are tried again on the next run.
-Credentials: AZURE_OPENAI_ENDPOINT / AZURE_OPENAI_API_KEY (assistant_axis/judge.py).
+Credentials: OPENAI_API_KEY / OPENAI_BASE_URL of an endpoint that serves the judge (assistant_axis/judge.py).
 
   python experiments/steering/frustration/judge.py --soligo_repo gemma-needs-help \\
       --runs outputs/frustration/runs/vnew_p3/N.jsonl --out outputs/frustration/judge/vnew_p3/N.jsonl
@@ -186,7 +186,7 @@ async def run(todo, prompt_of, model, concurrency, rps, fout):
     sys.path.insert(0, str(REPO))
     from assistant_axis.judge import RateLimiter, get_async_client, has_judge_credentials
     if not has_judge_credentials():
-        raise SystemExit('no judge credentials (AZURE_OPENAI_API_KEY / AZURE_OPENAI_ENDPOINT)')
+        raise SystemExit('no judge credentials (OPENAI_API_KEY; OPENAI_BASE_URL for an endpoint other than OpenAI)')
     client, limiter, sem = get_async_client(), RateLimiter(rps), asyncio.Semaphore(concurrency)
     counts = dict(rated=0, empty=0, unparseable=0, refused=0, failed=0)
 
