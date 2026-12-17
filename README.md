@@ -60,7 +60,8 @@ uv run python -m figures.render
 
 Every figure is drawn from `figure_data/`, which holds only the numbers each figure plots (about 1 MB in all; no model
 outputs). `figure_data/<figure>/README.md` says what the numbers are and which code computed them. Five figures are HTML
-pages (`figures/html/`); `uv sync --extra html` and `uv run python figures/html/render_html.py` print them to PDF.
+pages (`figures/html/`); `uv sync --extra html` and `uv run python figures/html/render_html.py` print them to PDF and
+PNG, and the notebook shows the PNGs once they exist.
 
 ## Persona vectors with thinking
 
