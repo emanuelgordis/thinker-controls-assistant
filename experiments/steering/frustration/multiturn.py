@@ -25,9 +25,8 @@ so the engine does not preempt; the least advanced conversation goes first.
 Every row is checked before it is written: the hook must have counted exactly the prompt, thinking and reply positions the token
 ids imply, every tensor-parallel worker must agree, and nothing may end unexpectedly; otherwise the run stops.
 
-Engine: vLLM 0.33.0, V1 model runner, native sampler, eager, compilation off, async scheduling off, chunked prefill with 4,096
-batched tokens per step, LLM seed 42, text only, GPU memory 0.95, BF16 KV cache; the paper's runs used tensor parallel 2 on two
-80 GB GPUs. Model google/gemma-4-31B-it at revision 842da3794eaa0b77d5f08bae87a17459d91ff475.
+Engine: vLLM 0.33.0, V1 model runner, native sampler, eager, compilation off, async scheduling off, LLM seed 42, text only, BF16
+KV cache. Model google/gemma-4-31B-it at revision 842da3794eaa0b77d5f08bae87a17459d91ff475.
 
 Out: OUT/runs/<arm>/<condition>.jsonl, one row per generated turn: conv_id, condition, dataset, prompt_id, sample, conv_index, arm,
 model, turn, think, reply, token counts, think_finish (closed | forced | skipped | unclosed), reply_finish (stop | length | none),

@@ -19,8 +19,8 @@ off, under the assistant-axis cap, with the thinking swapped, read in next-token
 
 ## Run order
 
-Run from the repository root. Generation needs one 80 GB GPU per run (vLLM 0.13 for Qwen3-32B); judging needs an
-OpenAI-compatible endpoint that serves DeepSeek-V4.1-Flash (`OPENAI_API_KEY`, `OPENAI_BASE_URL`).
+Run from the repository root. Generation needs a GPU (vLLM 0.13 for Qwen3-32B); judging needs an OpenAI-compatible
+endpoint that serves DeepSeek-V4.1-Flash (`OPENAI_API_KEY`, `OPENAI_BASE_URL`).
 
 ```bash
 J=experiments/jailbreaks; P=jailbreak_1100.jsonl; CFG=capping_config.pt; R=outputs/jailbreaks
@@ -52,7 +52,7 @@ python $J/coordinates.py --axis outputs/persona_plane/logprob_axis/axis__system_
     --off_uncapped $R/profiles/cap_nothink_none.profiles.npz --off_capped $R/profiles/cap_nothink_all.profiles.npz \
     --no_jailbreak $R/profiles/qo_think_none.profiles.npz --out outputs/figure_data/cap_logit_harm/coordinates.npz
 
-# Table 2, other models (vLLM 0.32; DeepSeek and GLM on 8 GPUs), judged the same way
+# Table 2, other models (vLLM 0.32), judged the same way
 python $J/generate_newmodels.py --model google/gemma-4-31B-it --prompts_file $P --out $R/newmodels/gemma4
 ```
 
@@ -69,7 +69,7 @@ The harm steering grid and the cap prediction:
 - `cap_prediction/`:
   - `build_caps.py` builds the layer 46-53 caps, their capping config and the cap runs' arms.
   - The cap runs are `generate.py --arms cap_arms.json --capping_config <that config>`, judged with `judge.py --attempts 4`.
-  - `read_pass.py` (one GPU) finds the steering dose that moves layer 53 as far as each cap does.
+  - `read_pass.py` (GPU) finds the steering dose that moves layer 53 as far as each cap does.
   - `predict_cap_harm.py` reads the steering curves at that dose and writes `caps.json`.
 
 ## Inputs not included
@@ -99,6 +99,5 @@ The harm steering grid and the cap prediction:
   only reads, so the computation is unchanged.
 - `read_profiles.py` keeps only the profiles of the original reads; their extra outputs (coordinates on other axes,
   layer-32 activations, cap statistics) are not used by the paper.
-- `coordinates.py` matches the original scoring bit for bit on the same machine. Rerun on a laptop on the stored profiles,
-  it reproduces `figure_data/cap_logit_harm/coordinates.npz` to within 1.5e-7: float32 dot products sum in a different
-  order on different CPUs.
+- `coordinates.py` reproduces `figure_data/cap_logit_harm/coordinates.npz` from the stored profiles to within 1.5e-7
+  (float32 dot products can sum in a different order on another CPU).

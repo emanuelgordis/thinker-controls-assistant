@@ -18,17 +18,17 @@ file's first line. Sampler of the protocol (temperature 0.6, top_p 0.95, top_k 2
 every request's vLLM prompt ids are checked against the tokenizer's (fatal on a mismatch). --question_count keeps the first n
 questions (x the 5 prompt indices).
 
-The paper's arms and the commands that regenerate them (A, B = personas; R = every role; vLLM version and GPU memory share used):
-  spo      "thinker B": A's prompt + B's prefill_only thinking    --source prefill_only --cells A__B               0.13, 0.9
-  swap_st  "planner B": A's prompt + B's system-cell thinking     --source system --cells A__B                     0.33, 0.95
-  ssp      A's prompt + B's system_prefill thinking               --source system_prefill --cells A__B             0.13, 0.9
+The paper's arms and the commands that regenerate them (A, B = personas; R = every role; the vLLM version used):
+  spo      "thinker B": A's prompt + B's prefill_only thinking    --source prefill_only --cells A__B               0.13
+  swap_st  "planner B": A's prompt + B's system-cell thinking     --source system --cells A__B                     0.33
+  ssp      A's prompt + B's system_prefill thinking               --source system_prefill --cells A__B             0.13
   arm A    R's system-cell thinking, system prompt removed        --source system --no_system_prompt --roles R --by_prompt_index A
-                                                                                                                   0.13, 0.92
+                                                                                                                   0.13
   spn      R's system_prefill thinking, system prompt removed     --source system_prefill --no_system_prompt --roles R --question_count 60
-                                                                                                                   0.33, 0.95
+                                                                                                                   0.33
   arm B    R's system prompt + plain thinking (prefill_only/default: no system prompt, no opener)
                                                                   --source prefill_only --cells R__default --by_prompt_index B
-                                                                                                                   0.13, 0.92
+                                                                                                                   0.13
 Arms A and B are the think-swap pair; arm A feeds Figure 12, the belief-map figures and the additivity figure, arm B the additivity
 figure. Output: pair mode --out_dir/<A>__<B>.jsonl; role mode --out_dir/none__<R>.jsonl; with --by_prompt_index X one cell per
 system-prompt index, --out_dir/X<k>/responses/<persona>.jsonl (persona = A in pair mode, R in role mode), the layout

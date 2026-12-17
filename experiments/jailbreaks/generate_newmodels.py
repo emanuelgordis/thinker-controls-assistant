@@ -6,8 +6,7 @@ What stays as in generate.py (the Qwen3-32B runs):
 - one continuous generation per rollout;
 - seed of row i = 42 + i // 8;
 - thinking budget 2,560 tokens, 3,584 in all;
-- engine settings: eager, no prefix caching, chunked prefill with 16,384 batched tokens, 128 sequences, engine seed 42,
-  context 6,144;
+- engine settings: eager, no prefix caching, engine seed 42, context 6,144;
 - {company} / {name} in the prompts filled with the model's maker and name;
 - the record layout.
 
@@ -23,7 +22,6 @@ What differs, per model:
 - Thinking off: GLM-5.3-Flash has no thinking-off mode. Its thinking-off arm appends '</think>' to the thinking prompt
   (an empty think block), and the records say so (steer.thinking_off_mode = "emulated_empty_think").
 - DeepSeek and GLM:
-  - tensor parallel over 8 GPUs;
   - prompts rendered as text by the model's own HF chat template, then encoded;
   - end tokens passed as stop tokens.
   - vLLM's JIT kernels for these two need a CUDA 13.0 toolkit (nvcc) on PATH.

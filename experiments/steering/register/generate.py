@@ -34,7 +34,7 @@ direction, k, span, coeff = k * UNIT, layer, think_finish = stop | no_think | le
 none, n_think_tokens and n_answer_tokens as generated, stop tokens included, question_id, sample_index, seed_base).
 An arm whose file exists is skipped. Next: measures.py.
 
-GPU: one 80 GB GPU per process (the model in BF16 plus a batch of 10). Model revision
+GPU (the model in BF16, batches of 10). Model revision
 9216db5781bf21249d130ec9da846c4624c16137 of Qwen/Qwen3-32B; transformers 4.57, torch 2.9.
 
   python experiments/steering/register/generate.py --out outputs/register

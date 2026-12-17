@@ -28,7 +28,7 @@ Quote flags (a text heuristic, on the decoded text of the rollout, looking back 
 
 Outputs (--out folder): tokens.jsonl (one row per pronoun: index, record_index, key, question_id, span, pronoun, surface,
 token_id, position, char_start, char_end, and the flags) and token_states.pt ({'states': bf16 [n_tokens, 5120], 'layer': 32}).
-Run (from the repo root; one 80 GB GPU, transformers):
+Run (from the repo root; GPU, transformers):
   python experiments/persona_space/pronoun_states.py --responses <default rollouts .jsonl>
   add --prepare_only to write tokens.jsonl only (CPU, tokenizer only)
 """

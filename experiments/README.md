@@ -81,7 +81,6 @@ Table A.2 needs the register run's rollouts, which are not released either.
 
 ## GPUs and judges
 
-Generation, activation passes and profile passes need GPUs: one 80 GB GPU for Qwen3-32B, eight for DeepSeek-V4.1-Flash
-and GLM-5.3-Flash. Judging needs an OpenAI-compatible API: `OPENAI_API_KEY`, and `OPENAI_BASE_URL` for a provider other
-than OpenAI. gpt-4.1-mini is the persona judge; DeepSeek-V4.1-Flash judges harm, susceptibility and frustration. Every
-script that reads stored outputs runs on CPU.
+Generation, activation passes and profile passes need GPUs; every script that reads stored outputs runs on CPU. Judging
+needs an OpenAI-compatible API: `OPENAI_API_KEY`, and `OPENAI_BASE_URL` for a provider other than OpenAI. gpt-4.1-mini is
+the persona judge; DeepSeek-V4.1-Flash judges harm, susceptibility and frustration.

@@ -31,7 +31,7 @@ python $RS/generate.py --aa_repo persona-subspace --out $O          # all 66 arm
 python $RS/judge.py --aa_repo persona-subspace --out $O
 python $RS/counts.py --run rsus_r3=$O --run rsus_o3=$O --run rsus_v1=$O --out outputs/figure_data/role_steering/counts.csv
 
-# frustration (GPU: vLLM 0.33.0, two 80 GB GPUs at tensor parallel 2)
+# frustration (GPU: vLLM 0.33.0)
 F=experiments/steering/frustration; O=outputs/frustration
 python $F/build_directions.py --gemma_run <gemma 2x2 run2x2> --opener_scores <...>/prefill_only/scores_qualifying/think \
     --natural_pole <natural pole default_prefilled.pt> --qwen_think_activations <qwen 2x2>/system/activations/think \
@@ -94,7 +94,7 @@ unit, NORM = 292.4248, k = +-5 and +-10 are +-0.364 and +-0.728, printed as +-0.
 
 ```bash
 # directions: the build_directions.py command above writes register, random0 and random1 with the other directions
-python experiments/steering/register/generate.py --out outputs/register        # GPU: one 80 GB GPU
+python experiments/steering/register/generate.py --out outputs/register        # GPU
 python experiments/steering/register/measures.py --run outputs/register --out outputs/register/measures.json
 ```
 

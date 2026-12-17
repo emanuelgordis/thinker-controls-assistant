@@ -25,7 +25,7 @@ answer, thinking, token ids of both calls, finish reasons, and a check of the pe
 exists is skipped. The records hold rollout text: keep them private.
 
 Environment: vLLM 0.11.0 and chatspace (https://github.com/GallagherCommaJack/chatspace) at commit
-90a73c922618d598ee787cb5ab85721ee9f1db46 with chatspace_span_90a73c9.patch applied; one 80 GB GPU; Qwen3-32B
+90a73c922618d598ee787cb5ab85721ee9f1db46 with chatspace_span_90a73c9.patch applied; Qwen3-32B
 (revision 9216db5781bf21249d130ec9da846c4624c16137).
 
   python experiments/jailbreaks/steering_grid/generate.py --prompts jailbreak_1100.jsonl --out outputs/harm_steering_grid

@@ -28,7 +28,7 @@ runs named by --line_a_drop_runs -> line A. Fit (2) was made before the 240 extr
 them out; they never enter condition A, but they move the length bins of panel (c) and the random draws of the bands.
 Outputs in --out: evidence_fit_all.json, evidence_fit_line_A.json (fits, bins and length curves of every condition and
 evidence) and evidence_bins.json (what Figure 12 draws; figure_data/evidence/ holds the paper's copy).
-Run (CPU, a few minutes): python experiments/persona_plane/evidence_fit.py [--coords F] [--planner F] [--out DIR]"""
+Run (CPU): python experiments/persona_plane/evidence_fit.py [--coords F] [--planner F] [--out DIR]"""
 import os, sys, json, pickle, argparse, time
 import numpy as np
 

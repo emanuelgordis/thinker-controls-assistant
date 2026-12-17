@@ -27,7 +27,7 @@ d * NORM * v, with NORM = 292.4248 the unit of Lu et al. (the mean residual-stre
 Arithmetic follows the code that built the paper's file: activation means in float32 then float64; the opener, thinker
 and assistant axes in float64, saved as float32; the system-prompt axis normalised in float32; the planner axis from the
 float32 units in float64, then renormalised in float32. With --check, the output is compared with an existing file
-(the stored file was built on a Linux x86 machine; another CPU or torch build can differ in the last float32 bit of a norm,
+(another CPU or torch build than the one that wrote the stored file can differ in the last float32 bit of a norm,
 about 1e-6 relative, so --check reports the largest difference and the cosines as well as exact equality).
 
 Inputs (outputs of pipeline/run_2x2.sh and of the natural-register pole run, see pipeline/README.md):

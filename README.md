@@ -114,7 +114,7 @@ uv run python experiments/download_data.py      # about 67 GB into outputs/; --p
 Then run the commands under "From the stored outputs" in each `experiments/<folder>/README.md`, or all of them:
 
 ```bash
-PYTHON=.venv/bin/python bash experiments/recompute.sh   # hours on a many-core machine; logs in outputs/recompute_logs/
+PYTHON=.venv/bin/python bash experiments/recompute.sh   # logs in outputs/recompute_logs/
 uv run python experiments/compare_figure_data.py   # outputs/figure_data/ etc. vs figure_data/, and Tables 3-5 vs the paper
 ```
 

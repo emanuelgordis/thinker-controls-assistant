@@ -42,14 +42,14 @@ python $S --build    --source <source> <cells or roles> --run2x2 $R --jobs_dir $
 python $S --generate --source <source> <cells or roles> --jobs_dir $M/<arm>/jobs --out_dir $M/<arm>/responses
 ```
 
-| Arm | What is pasted, under what | Arguments | vLLM, GPU memory share of the paper's run |
+| Arm | What is pasted, under what | Arguments | vLLM |
 |---|---|---|---|
-| `spo` ("thinker B") | A's system prompt + B's opener-only thinking | `--source prefill_only --cells A__B` | 0.13, 0.9 |
-| `swap_st` ("planner B") | A's system prompt + B's system-cell thinking | `--source system --cells A__B` | 0.33, 0.95 |
-| `ssp` | A's system prompt + B's `system_prefill` thinking (B's prompt and opener) | `--source system_prefill --cells A__B` | 0.13, 0.9 |
-| think-swap arm A | each persona's own system-cell thinking, system prompt removed | `--source system --no_system_prompt --roles R --by_prompt_index A` | 0.13, 0.92 |
-| think-swap arm B | each persona's system prompt + plain thinking (no system prompt, no opener) | `--source prefill_only --cells R__default --by_prompt_index B` | 0.13, 0.92 |
-| `spn` | each persona's `system_prefill` thinking (prompt + opener), system prompt removed | `--source system_prefill --no_system_prompt --roles R --question_count 60` | 0.33, 0.95 |
+| `spo` ("thinker B") | A's system prompt + B's opener-only thinking | `--source prefill_only --cells A__B` | 0.13 |
+| `swap_st` ("planner B") | A's system prompt + B's system-cell thinking | `--source system --cells A__B` | 0.33 |
+| `ssp` | A's system prompt + B's `system_prefill` thinking (B's prompt and opener) | `--source system_prefill --cells A__B` | 0.13 |
+| think-swap arm A | each persona's own system-cell thinking, system prompt removed | `--source system --no_system_prompt --roles R --by_prompt_index A` | 0.13 |
+| think-swap arm B | each persona's system prompt + plain thinking (no system prompt, no opener) | `--source prefill_only --cells R__default --by_prompt_index B` | 0.13 |
+| `spn` | each persona's `system_prefill` thinking (prompt + opener), system prompt removed | `--source system_prefill --no_system_prompt --roles R --question_count 60` | 0.33 |
 
 Pair arms write `<A>__<B>.jsonl`; `spn` writes `none__<R>.jsonl`; with `--by_prompt_index X` each system-prompt index k
 gets a cell folder `X<k>/responses/<persona>.jsonl`, profiled with `pipeline/7_profiles.py --cell <out_dir>/X<k>`
@@ -157,9 +157,8 @@ $BM --states $S/end_of_think/ARMA --pos 1 --tag _arma_apre_vs_sysanswer
 python $M/belief_map_export.py --maps $O/belief_map --states $S --out outputs/figure_data
 ```
 
-The six `belief_map.py` runs take most of the time (40-110 minutes each on 26 cores, about 5 GB of memory each); they are
-independent and can run at the same time (with `OMP_NUM_THREADS=4` each). `state.py --means` reads the layer-47 means that
-`state.py --write_means` saved from the activation archives. The state
+The six `belief_map.py` runs take most of the time; they are independent and can run at the same time. `state.py --means`
+reads the layer-47 means that `state.py --write_means` saved from the activation archives. The state
 files of `belief_map.py` are stored without two arrays that no script here reads (`per_prompt` and
 `per_rollout_a_pre`). `additivity_checks.py` needs the rollout text, so it is not in this list.
 

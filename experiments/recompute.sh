@@ -10,9 +10,8 @@
 # the outputs it makes that its scripts refuse to overwrite. Logs go to outputs/recompute_logs/.
 # ordering.py and ordering_nulls.py need Lu et al.'s released Qwen3-32B role vectors. Set AA_VECTORS to their
 # qwen-3-32b folder, or the script downloads them (a public dataset) to outputs/aa_released/.
-# Set PYTHON to choose the interpreter. Most of the time goes to the six belief maps of the mixtures chain (40-110 minutes
-# each on 26 cores, about 5 GB of memory each). They are independent: on a large machine, run those six commands at the
-# same time with OMP_NUM_THREADS=4, then belief_map_export.py. The other steps take about an hour in all.
+# Set PYTHON to choose the interpreter. The six belief maps of the mixtures chain take most of the time; they are
+# independent and can run at the same time, then belief_map_export.py.
 set -u
 cd "$(dirname "$0")/.."
 PY=${PYTHON:-python}

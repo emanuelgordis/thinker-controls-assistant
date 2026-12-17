@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Generate Qwen3-32B's responses to AA's persona-jailbreak prompts, one continuous generation per rollout, with optional
-Assistant Axis capping per span and optional pasted-in thinking. vLLM 0.13, one GPU.
+Assistant Axis capping per span and optional pasted-in thinking. vLLM 0.13.
 
 This made every jailbreak arm of Figures 2-3, the capping table and the harm table's Qwen3-32B row:
   - thinking on / off                   arm "thinking": true | false (off = the chat template's empty think block)
