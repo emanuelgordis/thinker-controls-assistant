@@ -5,8 +5,8 @@ is and which code computed it.
 
 They are reductions of the model outputs (rollouts, judge labels, activations, next-token profiles): counts, rates,
 coordinates and fitted curves. No rollout text or judge rationale is included. The figure scripts in `figures/` read
-only these files. `uv run python -m figures.render` draws every figure. `notebooks/paper_figures.ipynb` does the same
-and shows each figure.
+only these files. `uv run python -m figures.render --check` draws every figure and compares each with the paper's own
+file in `paper_figures/`; `notebooks/paper_figures.ipynb` does the same and shows each figure.
 
 | Figure | Key (`figures/<key>.py`) | Files |
 |---|---|---|

@@ -1,13 +1,17 @@
-"""Draw the paper's figures from figure_data/.
+"""Draw the paper's figures from figure_data/, and check them against the paper's own files.
 
 Each figure is a script in this folder (figures/<key>.py) that draws its figure with matplotlib and saves it under the paper's
 file name. render(key) runs that script with savefig hooked: when the script saves the paper's figure, the paper's terms are applied
 to every text artist, every font size is scaled by one factor so the median text prints at `target` pt when the figure is
-included at `width` x the paper's text width (6.5 in), and the figure is saved tight-cropped to paper_figures/<paper>.pdf and
-.png. Marks, lines, colours and layout are untouched. Any other file a script saves is discarded.
+included at `width` x the paper's text width (6.5 in), and the figure is saved tight-cropped to <out>/<paper>.pdf and .png
+(out: outputs/figures/ by default). Marks, lines, colours and layout are untouched. Any other file a script saves is discarded.
+The five HTML figures (figures/html/) are printed to PDF by headless Chrome (figures/html/render_html.py, the html extra);
+Figure 1's chart is rebuilt from figure_data/ (figures/overview_svg.py) before its page is printed.
 
-Usage:  python -m figures.render [KEY ...]        (no key: every figure)
-        from figures.render import render; render('persona_space')   (returns the PNG path)
+paper_figures/ holds the paper's own file of every figure; figures/check.py compares a figure drawn here with it.
+
+Usage:  python -m figures.render [KEY ...] [--out DIR] [--check]   (no key: every figure; --check: compare each with the paper's)
+        from figures.render import render; render('persona_space')   (returns the PNG path; the PDF is beside it)
 """
 import io
 import os
@@ -20,7 +24,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FIG_DIR = ROOT / 'figures'
-OUT_DIR = ROOT / 'paper_figures'
+OUT_DIR = ROOT / 'outputs' / 'figures'   # default output folder; paper_figures/ holds the paper's own files
 TEXTWIDTH = 6.5   # in, the paper's \textwidth
 TARGET = 7.5      # pt, median printed text (tick labels dominate the median)
 
@@ -33,9 +37,10 @@ TERMS = [(r'\bdirecting\b', 'system-prompt'), (r'\bDirecting\b', 'System-prompt'
 # One entry per figure, in paper order (figures/registry.py). A script saves its figure under the paper's file name.
 #   paper: file name in the paper; width: include width (x textwidth) the text is sized for; target: median text size (pt);
 #   tweak: code run on the finished figure before scaling; direct: saved as the script draws it (no relabelling or scaling);
-#   html: the figure is an HTML page in figures/html/ (rendered to PDF with figures/html/render_html.py).
+#   html: the figure is an HTML page in figures/html/, printed to PDF by figures/html/render_html.py;
+#   svg: module whose svg() rebuilds the page's chart from figure_data/ (it replaces the copy in the page before printing).
 from figures.registry import REGISTRY   # noqa: E402
-FIGS = {k: dict(dict(width=1.0, target=TARGET, tweak=None, direct=False, html=None), **v) for k, v in REGISTRY.items()}
+FIGS = {k: dict(dict(width=1.0, target=TARGET, tweak=None, direct=False, html=None, svg=None), **v) for k, v in REGISTRY.items()}
 
 
 def _tickid(fig):
@@ -82,8 +87,8 @@ def _width(fig, pad=0.02):
     return fig.get_tightbbox(fig.canvas.get_renderer()).width + 2 * pad
 
 
-def _run(key):
-    """Run one figure script in this process with savefig hooked; writes OUT_DIR/<paper>.pdf and .png."""
+def _run(key, out):
+    """Run one figure script in this process with savefig hooked; writes out/<paper>.pdf and .png."""
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.figure
@@ -91,7 +96,7 @@ def _run(key):
     import numpy as np
     from matplotlib.text import Text
     S = FIGS[key]
-    OUT_DIR.mkdir(exist_ok=True)
+    out = Path(out); out.mkdir(parents=True, exist_ok=True)
     save = matplotlib.figure.Figure.savefig
     shared = {}
 
@@ -113,8 +118,8 @@ def _run(key):
         _scale(fig, r)
         matplotlib.rcParams['pdf.fonttype'] = 42
         fc = kw.get('facecolor', fig.get_facecolor())
-        save(fig, OUT_DIR / f"{S['paper']}.pdf", bbox_inches='tight', pad_inches=0.02, facecolor=fc)
-        save(fig, OUT_DIR / f"{S['paper']}.png", dpi=150, bbox_inches='tight', pad_inches=0.02, facecolor=fc)
+        save(fig, out / f"{S['paper']}.pdf", bbox_inches='tight', pad_inches=0.02, facecolor=fc)
+        save(fig, out / f"{S['paper']}.png", dpi=150, bbox_inches='tight', pad_inches=0.02, facecolor=fc)
 
     def savefig(self, fname, *a, **k):
         if not isinstance(fname, (str, os.PathLike)):
@@ -125,9 +130,9 @@ def _run(key):
         if S['direct']:   # as the script saves it, PDF and a 150 dpi PNG
             ext = p.suffix.lower() or '.png'
             k2 = {kk: vv for kk, vv in k.items() if kk not in ('format', 'dpi')}
-            save(self, OUT_DIR / f"{S['paper']}{ext}", *a, **k)
+            save(self, out / f"{S['paper']}{ext}", *a, **k)
             if ext == '.pdf':
-                save(self, OUT_DIR / f"{S['paper']}.png", dpi=150, **k2)
+                save(self, out / f"{S['paper']}.png", dpi=150, **k2)
             return None
         if not getattr(self, '_paper_done', False):
             self._paper_done = True
@@ -144,20 +149,57 @@ def _run(key):
         sys.argv, sys.path[:] = argv, path0; os.chdir(cwd); matplotlib.figure.Figure.savefig = save; plt.close('all')
 
 
-def render(key):
-    """Draw one figure in a fresh process (scripts set rcParams; they must not leak). Returns the PNG path."""
-    S = FIGS[key]
-    if S['html']:   # an HTML page; the notebook shows it inline, figures/html/render_html.py prints it to PDF
-        return FIG_DIR / 'html' / S['html']
-    r = subprocess.run([sys.executable, '-m', 'figures.render', '--one', key], cwd=ROOT, capture_output=True, text=True)
+def can_print_html():
+    """Whether the HTML figures can be printed here: Playwright is installed (uv sync --extra html; then
+    uv run playwright install chromium, or PW_CHANNEL=chrome to use an installed Google Chrome)."""
+    import importlib.util
+    return importlib.util.find_spec('playwright') is not None
+
+
+def render(key, out=OUT_DIR):
+    """Draw one figure into folder `out` in a fresh process (scripts set rcParams; they must not leak). Returns the PNG path;
+    the PDF beside it is the figure as printed. An HTML figure is printed by figures/html/render_html.py, with its chart
+    rebuilt from figure_data/ first when it has one (svg)."""
+    S = FIGS[key]; out = Path(out); out.mkdir(parents=True, exist_ok=True)
+    if S['html']:
+        if not can_print_html():
+            raise ImportError('printing the HTML figures needs Playwright: uv sync --extra html && uv run playwright install chromium')
+        page = FIG_DIR / 'html' / S['html']
+        if S['svg']:   # the page with its chart rebuilt from figure_data/
+            import importlib
+            chart = importlib.import_module(S['svg']).svg()
+            text = page.read_text(); old = re.search(r'<svg.*?</svg>', text, re.S)
+            page = out / S['html']; page.write_text(text[:old.start()] + chart + text[old.end():])
+        cmd = [sys.executable, str(FIG_DIR / 'html' / 'render_html.py'), '--out', str(out), str(page)]
+    else:
+        cmd = [sys.executable, '-m', 'figures.render', '--one', key, '--out', str(out)]
+    r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
     if r.returncode:
         raise RuntimeError(f'{key} failed:\n{r.stderr[-3000:]}')
-    return OUT_DIR / f"{S['paper']}.png"
+    return out / f"{S['paper']}.png"
 
 
 if __name__ == '__main__':
-    args = sys.argv[1:]
-    if args[:1] == ['--one']:
-        _run(args[1]); sys.exit(0)
-    for k in args or list(FIGS):
-        print(k, render(k))
+    import argparse
+    ap = argparse.ArgumentParser(description="Draw the paper's figures from figure_data/")
+    ap.add_argument('keys', nargs='*', help='figures to draw, by key (default: every figure)')
+    ap.add_argument('--out', default=str(OUT_DIR), help='output folder (default: outputs/figures/)')
+    ap.add_argument('--check', action='store_true', help="compare each figure drawn with the paper's own file in paper_figures/")
+    ap.add_argument('--one', help=argparse.SUPPRESS)   # internal: draw one figure in this process
+    a = ap.parse_args()
+    if a.one:
+        _run(a.one, a.out); sys.exit(0)
+    if a.check:
+        from figures.check import compare, describe
+    keys, n, n_round = a.keys or list(FIGS), 0, 0
+    for k in keys:
+        if FIGS[k]['html'] and not can_print_html():
+            print(f'{k:19s} not drawn: the HTML figures need Playwright (uv sync --extra html && uv run playwright install chromium)')
+            continue
+        png = render(k, a.out)
+        if a.check:
+            r = compare(png.with_suffix('.pdf')); n += r['same']; n_round += r['rounding']; print(f'{k:19s} {describe(r)}')
+        else:
+            print(f'{k:19s} {png}')
+    if a.check:
+        print(f"{n} of {len(keys)} identical to the paper's files" + (f', {n_round} the same up to rounding' if n_round else ''))

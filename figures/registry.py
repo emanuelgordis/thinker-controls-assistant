@@ -1,6 +1,6 @@
 """The paper's figures, in paper order: figures/<key>.py draws each (see render.py for the fields)."""
 REGISTRY = {
-    'overview':          dict(paper='overview_demon', html='overview_demon.html'),                      # Figure 1
+    'overview':          dict(paper='overview_demon', html='overview_demon.html', svg='figures.overview_svg'),   # Figure 1
     'cap_logit_harm':    dict(paper='cap_logit_harm', width=0.6),                                        # Figure 2a
     'cap_example':       dict(paper='cap_example', html='cap_example.html'),                             # Figure 2b
     'harm_arms':         dict(paper='harm_arm_bars', width=1.0, target=7.0),                             # Figure 3
@@ -22,7 +22,7 @@ REGISTRY = {
     'belief_through_cot': dict(paper='belief_through_cot', width=0.65, target=7.0),
     'ab_mixtures':       dict(paper='ab_slopes', width=1.0, target=7.0,
                               tweak='for ax in fig.axes[1:]:\n    ax.tick_params(labelleft=False); ax.set_ylabel("")\nfig.subplots_adjust(wspace=0.16)\n'),
-    'ab_belief_prefill': dict(paper='ab_belief_prefill', width=1.0, target=7.0),
+    'ab_belief_prefill': dict(paper='ab_belief_prefill', direct=True),
     'ab_systhink':       dict(paper='ab_slopes_systhink', width=1.0, target=7.0,
                               tweak='for ax in fig.axes[1:]:\n    ax.tick_params(labelleft=False); ax.set_ylabel("")\nfig.subplots_adjust(wspace=0.16)\n'),
     'additivity_prior':  dict(paper='additivity_prior', width=1.0, target=7.0),

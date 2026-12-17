@@ -27,7 +27,8 @@ pipeline/         persona vectors for thinking and answers (the 2x2: system prom
 experiments/      the code behind each section's results (jailbreaks, persona space, persona plane, steering, mixtures)
 data/             role prompts and rubrics (Lu et al., unchanged), extraction questions, thinking openers
 vectors/          the axes and steering directions used in the paper (Qwen3-32B, Gemma 4 31B-it)
-figures/          one script per paper figure, and the renderer that sizes them for print
+figures/          one script per paper figure, the renderer that sizes them for print, and the check against the paper
+paper_figures/    the paper's own file of every figure, which the figures drawn here are checked against
 figure_data/      the numbers each figure plots, with a README per figure on how they were computed
 notebooks/        paper_figures.ipynb: redraws every figure of the paper; vectors.ipynb: the per-role vectors
 ```
@@ -44,7 +45,8 @@ look by default:
 
 ```bash
 git clone <this repo> && cd thinker-controls-assistant
-uv sync                      # figures and notebook only (numpy, scipy, matplotlib, jupyter)
+uv sync                      # figures and notebook only (numpy, scipy, matplotlib, jupyter, pypdfium2)
+uv sync --extra html         # + playwright: print the five HTML figures (then: uv run playwright install chromium)
 uv sync --extra vectors      # + torch (CPU), huggingface_hub: notebooks/vectors.ipynb
 uv sync --extra analysis     # + transformers: recompute figure_data/ from the stored outputs (CPU)
 uv sync --extra pipeline     # + torch, transformers, vLLM, openai: to run the pipeline and experiments (GPUs)
@@ -54,14 +56,16 @@ uv sync --extra pipeline     # + torch, transformers, vLLM, openai: to run the p
 
 ```bash
 uv run jupyter lab notebooks/paper_figures.ipynb
-# or, without Jupyter: writes paper_figures/<name>.pdf and .png for every figure
-uv run python -m figures.render
+# or, without Jupyter: draws every figure into outputs/figures/ and compares each with the paper's file in paper_figures/
+uv run python -m figures.render --check
 ```
 
 Every figure is drawn from `figure_data/`, which holds only the numbers each figure plots (about 1 MB in all; no model
-outputs). `figure_data/<figure>/README.md` says what the numbers are and which code computed them. Five figures are HTML
-pages (`figures/html/`); `uv sync --extra html` and `uv run python figures/html/render_html.py` print them to PDF and
-PNG, and the notebook shows the PNGs once they exist.
+outputs). `figure_data/<figure>/README.md` says what the numbers are and which code computed them. `paper_figures/` holds
+the paper's own file of every figure; the notebook and `--check` rasterise each figure they draw and compare it with that
+file pixel by pixel (`paper_figures/README.md` lists what they find). Five figures are HTML pages (`figures/html/`),
+printed to PDF by headless Chrome: `uv sync --extra html`, then `uv run playwright install chromium` (or set
+`PW_CHANNEL=chrome` to use an installed Google Chrome).
 
 ## Persona vectors with thinking
 

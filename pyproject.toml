@@ -4,13 +4,14 @@ version = "0.1.0"
 description = "Code and data for 'The Thinker Controls the Assistant: Chain-of-Thought in the Persona Selection Model'"
 readme = "README.md"
 requires-python = ">=3.10"
-# Enough to run notebooks/paper_figures.ipynb (every figure of the paper from figure_data/).
+# Enough to run notebooks/paper_figures.ipynb (every figure of the paper from figure_data/, checked against paper_figures/).
 dependencies = [
     "numpy>=2.0",
     "scipy>=1.13",
     "matplotlib==3.10.8",
     "pillow",
     "jupyter",
+    "pypdfium2>=4.30",
 ]
 
 [project.optional-dependencies]
