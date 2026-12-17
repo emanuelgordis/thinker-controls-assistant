@@ -157,7 +157,9 @@ $BM --states $S/end_of_think/ARMA --pos 1 --tag _arma_apre_vs_sysanswer
 python $M/belief_map_export.py --maps $O/belief_map --states $S --out outputs/figure_data
 ```
 
-`state.py --means` reads the layer-47 means that `state.py --write_means` saved from the activation archives. The state
+The six `belief_map.py` runs take most of the time (40-110 minutes each on 26 cores, about 5 GB of memory each); they are
+independent and can run at the same time (with `OMP_NUM_THREADS=4` each). `state.py --means` reads the layer-47 means that
+`state.py --write_means` saved from the activation archives. The state
 files of `belief_map.py` are stored without two arrays that no script here reads (`per_prompt` and
 `per_rollout_a_pre`). `additivity_checks.py` needs the rollout text, so it is not in this list.
 
